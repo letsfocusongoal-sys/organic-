@@ -1,0 +1,2179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Organic Chemistry Tutor</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0f1e;
+  --surface: #111827;
+  --surface2: #1a2436;
+  --surface3: #1f2d42;
+  --border: #2a3a52;
+  --text: #e8edf5;
+  --text2: #8fa3bc;
+  --text3: #4a6280;
+  --accent: #3b82f6;
+  --accent2: #60a5fa;
+  --accent-glow: rgba(59,130,246,0.15);
+  --green: #10b981;
+  --green-bg: rgba(16,185,129,0.1);
+  --red: #ef4444;
+  --red-bg: rgba(239,68,68,0.1);
+  --gold: #f59e0b;
+  --gold-bg: rgba(245,158,11,0.1);
+  --purple: #8b5cf6;
+  --purple-bg: rgba(139,92,246,0.1);
+  --teal: #14b8a6;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html, body {
+  height: 100%;
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* Animated background */
+body::before {
+  content: '';
+  position: fixed;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(59,130,246,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(139,92,246,0.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(20,184,166,0.03) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app { position: relative; z-index: 1; min-height: 100vh; }
+
+/* ── SCREENS ─────────────────────────────────────────────────────── */
+.screen { display: none; min-height: 100vh; padding: 0; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ── HOME SCREEN ─────────────────────────────────────────────────── */
+#home {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  gap: 0;
+}
+.home-hero {
+  text-align: center;
+  margin-bottom: 40px;
+  animation: fadeUp 0.8s ease both;
+}
+.home-badge {
+  display: inline-block;
+  padding: 6px 16px;
+  background: var(--accent-glow);
+  border: 1px solid rgba(59,130,246,0.3);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--accent2);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+.home-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.2rem, 6vw, 3.8rem);
+  font-weight: 900;
+  line-height: 1.1;
+  margin-bottom: 14px;
+  background: linear-gradient(135deg, #e8edf5 0%, #60a5fa 60%, #8b5cf6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.home-subtitle {
+  font-size: 15px;
+  color: var(--text2);
+  max-width: 400px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+.stats-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 36px;
+  flex-wrap: wrap;
+  animation: fadeUp 0.8s 0.1s ease both;
+}
+.stat-chip {
+  padding: 8px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--text2);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.stat-chip .dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+}
+
+/* Topics grid */
+.topics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+  width: 100%;
+  max-width: 900px;
+  animation: fadeUp 0.8s 0.2s ease both;
+}
+.topic-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.topic-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(59,130,246,0.15);
+}
+.topic-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 3px;
+  opacity: 0;
+  transition: var(--transition);
+}
+.topic-card:hover::before { opacity: 1; }
+.topic-card.color-blue::before  { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+.topic-card.color-teal::before  { background: linear-gradient(90deg, #14b8a6, #34d399); }
+.topic-card.color-purple::before { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+.topic-card.color-gold::before  { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.topic-card.color-red::before   { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+.topic-icon { font-size: 28px; margin-bottom: 10px; }
+.topic-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.topic-count { font-size: 12px; color: var(--text3); margin-bottom: 12px; }
+.topic-progress-bar {
+  height: 4px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.topic-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--purple));
+  transition: width 0.5s ease;
+}
+.topic-progress-text {
+  font-size: 11px;
+  color: var(--text3);
+  display: flex;
+  justify-content: space-between;
+}
+.topic-badge {
+  position: absolute;
+  top: 14px; right: 14px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.topic-badge.new { background: var(--accent-glow); color: var(--accent2); border: 1px solid rgba(59,130,246,0.3); }
+.topic-badge.in-progress { background: var(--gold-bg); color: var(--gold); border: 1px solid rgba(245,158,11,0.3); }
+.topic-badge.mastered { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+
+/* overall progress */
+.overall-bar {
+  width: 100%;
+  max-width: 900px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  animation: fadeUp 0.8s 0.15s ease both;
+}
+.overall-bar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.overall-bar-title { font-size: 13px; color: var(--text2); font-weight: 500; }
+.overall-bar-pct { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 600; color: var(--accent2); }
+.overall-track {
+  height: 8px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.overall-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #3b82f6, #8b5cf6, #14b8a6);
+  transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* ── TEACH SCREEN ─────────────────────────────────────────────────── */
+#teach { padding: 0; }
+
+.teach-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,15,30,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.btn-back {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+.btn-back:hover { background: var(--surface3); color: var(--text); }
+.teach-header-info { flex: 1; min-width: 0; }
+.teach-header-topic { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.teach-header-sub { font-size: 11px; color: var(--text3); }
+.teach-header-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.header-progress-track {
+  width: 80px; height: 4px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.header-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+.header-progress-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text3);
+  white-space: nowrap;
+}
+
+.teach-content {
+  flex: 1;
+  padding: 24px 20px;
+  max-width: 700px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.card-number {
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-number::before {
+  content: '';
+  display: inline-block;
+  width: 20px; height: 1px;
+  background: var(--border);
+}
+
+.concept-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 20px;
+  animation: slideIn 0.4s ease both;
+}
+.concept-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+}
+.concept-reagent {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(14px, 3vw, 17px);
+  font-weight: 600;
+  color: var(--accent2);
+  margin-bottom: 6px;
+  line-height: 1.4;
+}
+.concept-function {
+  font-size: 13px;
+  color: var(--gold);
+  font-weight: 500;
+}
+.concept-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+
+.concept-row { display: flex; flex-direction: column; gap: 5px; }
+.concept-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+.concept-text {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.6;
+}
+.concept-text.highlight { color: var(--text2); font-style: italic; }
+
+.reaction-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+  align-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+.rxn-from { color: #60a5fa; font-weight: 600; }
+.rxn-arrow {
+  color: var(--gold);
+  font-size: 11px;
+  text-align: center;
+  white-space: nowrap;
+}
+.rxn-to { color: #34d399; font-weight: 600; text-align: right; }
+
+.example-list { display: flex; flex-direction: column; gap: 7px; }
+.example-item {
+  padding: 10px 14px;
+  background: rgba(59,130,246,0.05);
+  border-left: 2px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.5;
+}
+
+.hook-box {
+  padding: 12px 16px;
+  background: var(--purple-bg);
+  border: 1px solid rgba(139,92,246,0.2);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: #c4b5fd;
+  font-style: italic;
+  line-height: 1.5;
+}
+.hook-box::before { content: '💡 '; font-style: normal; }
+
+/* navigation buttons */
+.teach-nav {
+  display: flex;
+  gap: 12px;
+  margin-top: 28px;
+  padding-bottom: 40px;
+}
+.btn {
+  padding: 13px 24px;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-primary {
+  flex: 1;
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  color: white;
+  justify-content: center;
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99,102,241,0.4); }
+.btn-secondary {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text2);
+}
+.btn-secondary:hover { background: var(--surface3); color: var(--text); }
+.btn-stop {
+  background: var(--red-bg);
+  border: 1px solid rgba(239,68,68,0.2);
+  color: var(--red);
+}
+.btn-stop:hover { background: rgba(239,68,68,0.15); }
+
+/* ── QUIZ SCREEN ─────────────────────────────────────────────────── */
+#quiz { padding: 0; }
+
+.quiz-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,15,30,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.quiz-score-display {
+  display: flex;
+  gap: 16px;
+  margin-left: auto;
+}
+.quiz-score-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+.quiz-score-chip.correct { color: var(--green); }
+.quiz-score-chip.wrong { color: var(--red); }
+
+.quiz-content {
+  flex: 1;
+  padding: 24px 20px;
+  max-width: 700px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.quiz-progress-ring {
+  width: 60px; height: 60px;
+  position: relative;
+  flex-shrink: 0;
+}
+.quiz-q-number {
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.quiz-question-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 20px;
+  animation: slideIn 0.35s ease both;
+}
+.quiz-q-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 10px;
+}
+.quiz-question {
+  font-size: clamp(14px, 3vw, 17px);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.quiz-question .mono {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--accent2);
+}
+.quiz-hint {
+  font-size: 12px;
+  color: var(--text3);
+  margin-top: 8px;
+}
+
+.options-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.option-btn {
+  width: 100%;
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  transition: var(--transition);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  animation: fadeUp 0.3s ease both;
+}
+.option-btn:nth-child(1) { animation-delay: 0.05s; }
+.option-btn:nth-child(2) { animation-delay: 0.10s; }
+.option-btn:nth-child(3) { animation-delay: 0.15s; }
+.option-btn:nth-child(4) { animation-delay: 0.20s; }
+.option-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--surface2);
+  transform: translateX(3px);
+}
+.option-btn:disabled { cursor: default; }
+.option-btn.correct {
+  border-color: var(--green);
+  background: var(--green-bg);
+  color: var(--green);
+}
+.option-btn.wrong {
+  border-color: var(--red);
+  background: var(--red-bg);
+  color: var(--red);
+}
+.option-letter {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-family: 'JetBrains Mono', monospace;
+  transition: var(--transition);
+}
+.option-btn.correct .option-letter { background: var(--green); border-color: var(--green); color: white; }
+.option-btn.wrong .option-letter { background: var(--red); border-color: var(--red); color: white; }
+
+.feedback-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  display: none;
+  animation: slideIn 0.3s ease;
+}
+.feedback-box.show { display: block; }
+.feedback-box.correct-fb { border-color: rgba(16,185,129,0.3); background: rgba(16,185,129,0.05); }
+.feedback-box.wrong-fb { border-color: rgba(239,68,68,0.3); background: rgba(239,68,68,0.05); }
+.feedback-title {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.feedback-box.correct-fb .feedback-title { color: var(--green); }
+.feedback-box.wrong-fb .feedback-title { color: var(--red); }
+.feedback-text { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+/* ── RESULTS SCREEN ──────────────────────────────────────────────── */
+#results {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+.results-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 40px 32px;
+  max-width: 480px;
+  width: 100%;
+  animation: scaleIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+.result-emoji { font-size: 56px; margin-bottom: 16px; }
+.result-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+.result-title.pass { color: var(--green); }
+.result-title.fail { color: var(--gold); }
+.result-subtitle { font-size: 15px; color: var(--text2); margin-bottom: 28px; line-height: 1.5; }
+
+.result-score-display {
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) var(--score-deg, 0deg), var(--border) 0deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 28px;
+  position: relative;
+}
+.result-score-display::before {
+  content: '';
+  position: absolute;
+  width: 90px; height: 90px;
+  background: var(--surface);
+  border-radius: 50%;
+}
+.result-score-inner {
+  position: relative;
+  z-index: 1;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.result-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.result-stat {
+  background: var(--surface2);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+}
+.result-stat-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.result-stat-val.green { color: var(--green); }
+.result-stat-val.red { color: var(--red); }
+.result-stat-label { font-size: 12px; color: var(--text3); }
+
+.result-actions { display: flex; flex-direction: column; gap: 10px; }
+.btn-full { width: 100%; justify-content: center; }
+.btn-green { background: linear-gradient(135deg, #059669, #10b981); color: white; }
+.btn-green:hover { box-shadow: 0 6px 20px rgba(16,185,129,0.3); transform: translateY(-1px); }
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text2);
+}
+.btn-outline:hover { background: var(--surface2); color: var(--text); }
+
+/* ── STOP CONFIRM MODAL ──────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.2s ease;
+}
+.modal-overlay.show { display: flex; }
+.modal-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px 28px;
+  max-width: 360px;
+  width: 100%;
+  animation: scaleIn 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+.modal-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.modal-text { font-size: 14px; color: var(--text2); line-height: 1.6; margin-bottom: 24px; }
+.modal-actions { display: flex; gap: 10px; }
+.modal-actions .btn { flex: 1; justify-content: center; }
+
+/* ── MASTERY BADGE ───────────────────────────────────────────────── */
+.mastery-celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  pointer-events: none;
+  display: none;
+}
+.mastery-celebration.show { display: block; }
+.confetti-piece {
+  position: absolute;
+  width: 8px; height: 8px;
+  border-radius: 2px;
+  animation: confettiFall linear both;
+}
+
+/* ── ANIMATIONS ──────────────────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes confettiFall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* ── RESPONSIVE ──────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .teach-content, .quiz-content { padding: 16px 14px; }
+  .concept-header { padding: 16px 16px 12px; }
+  .concept-body { padding: 16px; gap: 12px; }
+  .quiz-question-card { padding: 18px 16px; }
+  .option-btn { padding: 12px 14px; }
+  .reaction-box { grid-template-columns: 1fr; gap: 6px; }
+  .rxn-to { text-align: left; }
+  .result-score-display { width: 100px; height: 100px; }
+  .result-score-display::before { width: 74px; height: 74px; }
+}
+@media (min-width: 768px) {
+  .topics-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1100px) {
+  .topics-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ── HOME SCREEN ──────────────────────────────────────────────────── -->
+<div id="home" class="screen active">
+  <div class="home-hero">
+    <div class="home-badge">IIT-JEE Organic Chemistry</div>
+    <h1 class="home-title">Chemistry<br>Mastery System</h1>
+    <p class="home-subtitle">Learn, get tested, track your mastery. Stop anytime — your progress is always saved.</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-chip"><span class="dot" style="background:#3b82f6"></span> 96 Reagents</div>
+    <div class="stat-chip"><span class="dot" style="background:#8b5cf6"></span> 28 Name Reactions</div>
+    <div class="stat-chip"><span class="dot" style="background:#14b8a6"></span> 12 Tests</div>
+  </div>
+
+  <div class="overall-bar">
+    <div class="overall-bar-header">
+      <span class="overall-bar-title">Overall Mastery</span>
+      <span class="overall-bar-pct" id="overall-pct">0%</span>
+    </div>
+    <div class="overall-track">
+      <div class="overall-fill" id="overall-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="topics-grid" id="topics-grid"></div>
+</div>
+
+<!-- ── TEACH SCREEN ─────────────────────────────────────────────────── -->
+<div id="teach" class="screen">
+  <div class="teach-header">
+    <button class="btn-back" onclick="showStopModal()">←</button>
+    <div class="teach-header-info">
+      <div class="teach-header-topic" id="teach-topic-name">Topic</div>
+      <div class="teach-header-sub">Study Mode</div>
+    </div>
+    <div class="teach-header-progress">
+      <div class="header-progress-track">
+        <div class="header-progress-fill" id="teach-progress-fill"></div>
+      </div>
+      <span class="header-progress-text" id="teach-progress-text">0/0</span>
+    </div>
+  </div>
+  <div class="teach-content" id="teach-content"></div>
+</div>
+
+<!-- ── QUIZ SCREEN ─────────────────────────────────────────────────── -->
+<div id="quiz" class="screen">
+  <div class="quiz-header">
+    <button class="btn-back" onclick="showStopModal()">←</button>
+    <div class="teach-header-info">
+      <div class="teach-header-topic" id="quiz-topic-name">Quiz</div>
+      <div class="teach-header-sub">Test Your Knowledge</div>
+    </div>
+    <div class="quiz-score-display">
+      <span class="quiz-score-chip correct" id="quiz-correct-count">✓ 0</span>
+      <span class="quiz-score-chip wrong" id="quiz-wrong-count">✗ 0</span>
+    </div>
+  </div>
+  <div class="quiz-content" id="quiz-content"></div>
+</div>
+
+<!-- ── RESULTS SCREEN ─────────────────────────────────────────────── -->
+<div id="results" class="screen">
+  <div class="results-card">
+    <div class="result-emoji" id="result-emoji">🎉</div>
+    <h2 class="result-title" id="result-title">Excellent!</h2>
+    <p class="result-subtitle" id="result-subtitle">You've mastered this topic!</p>
+    <div class="result-score-display" id="result-score-ring">
+      <div class="result-score-inner" id="result-pct-text">0%</div>
+    </div>
+    <div class="result-stats">
+      <div class="result-stat">
+        <div class="result-stat-val green" id="result-correct">0</div>
+        <div class="result-stat-label">Correct</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-val red" id="result-wrong">0</div>
+        <div class="result-stat-label">Wrong</div>
+      </div>
+    </div>
+    <div class="result-actions" id="result-actions"></div>
+  </div>
+</div>
+
+<!-- ── STOP MODAL ──────────────────────────────────────────────────── -->
+<div class="modal-overlay" id="stop-modal">
+  <div class="modal-card">
+    <div class="modal-title">Save & Stop? 💾</div>
+    <p class="modal-text">Your progress is automatically saved. You can come back and continue exactly from where you stopped — on any device.</p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="hideStopModal()">Continue</button>
+      <button class="btn btn-stop" onclick="stopAndGoHome()">Stop & Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── CONFETTI ────────────────────────────────────────────────────── -->
+<div class="mastery-celebration" id="celebration"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+// DATA — All topics, cards, and questions
+// ══════════════════════════════════════════════════════════════════
+
+const TOPICS = [
+  {
+    id: 'halides',
+    name: 'Alcohol → Alkyl Halide',
+    icon: '⚗️',
+    color: 'color-blue',
+    cards: [
+      {
+        id:'h1',
+        reagent: 'PCl₃ / PBr₃ / PI₃',
+        func: 'Alcohols → Alkyl Halides',
+        concept: 'Phosphorus trihalides grab the -OH oxygen (forming a strong P=O bond) and hand over the halide to the carbon. Phosphorus loves oxygen more than carbon does — so it steals it.',
+        why: 'P forms a very strong P=O bond, stronger than C-O. This pulls oxygen away from carbon, leaving the carbon free for the halide to attack.',
+        reaction: { from:'R-OH + PX₃', arrow:'→', to:'R-X + H₃PO₃' },
+        examples: ['3 CH₃CH₂OH + PBr₃ → 3 CH₃CH₂Br (bromoethane) + H₃PO₃','3 C₃H₇OH + PI₃ → 3 C₃H₇I + H₃PO₃'],
+        hook: 'Phosphorus steals OH and hands over the halide'
+      },
+      {
+        id:'h2',
+        reagent: 'SOCl₂ (thionyl chloride) / PCl₅',
+        func: 'Alcohols → Alkyl Chlorides  ·  Carboxylic Acids → Acid Chlorides',
+        concept: 'SOCl₂ replaces -OH with -Cl. The magic: by-products are SO₂ and HCl — both gases that escape, leaving a pure product. PCl₅ does the same but leaves POCl₃ (harder to remove).',
+        why: 'Gaseous by-products (SO₂ + HCl) escape the reaction mixture, driving it to completion by Le Chatelier\'s principle. No messy liquid by-products.',
+        reaction: { from:'R-OH + SOCl₂', arrow:'→', to:'R-Cl + SO₂↑ + HCl↑' },
+        examples: ['CH₃OH + SOCl₂ → CH₃Cl + SO₂↑ + HCl↑','CH₃COOH + SOCl₂ → CH₃COCl (acetyl chloride) + SO₂↑ + HCl↑'],
+        hook: 'SOCl₂ cleans up after itself — by-products fly away as gas'
+      },
+      {
+        id:'h3',
+        reagent: 'HCl/ZnCl₂ · HBr · HI (Lucas Reagent)',
+        func: 'Alcohols → Alkyl Halides',
+        concept: 'H⁺ protonates -OH turning it into -OH₂⁺ (a good leaving group — water). The halide ion then attacks the carbon. ZnCl₂ is a Lewis acid catalyst that activates HCl for sluggish primary alcohols.',
+        why: 'H⁺ makes water a leaving group. Halide reactivity: HI > HBr > HCl (I⁻ is the best nucleophile). ZnCl₂ helps by coordinating with the oxygen.',
+        reaction: { from:'R-OH + HX', arrow:'H⁺ catalyst →', to:'R-X + H₂O' },
+        examples: ['C₂H₅OH + HBr → C₂H₅Br + H₂O','(CH₃)₃COH + HCl/ZnCl₂ → (CH₃)₃CCl (immediate — tertiary)'],
+        hook: 'H⁺ protonates OH → water leaves → halide attacks the empty spot'
+      },
+      {
+        id:'h4',
+        reagent: 'AgF / Hg₂F₂ / SbF₃ / CoF₂ (Swarts Reaction)',
+        func: 'Alkyl Halides → Alkyl Fluorides',
+        concept: 'Direct fluorination of carbon is violent and uncontrollable. Instead, metal fluorides gently donate F⁻ to replace Cl/Br. The metal forms a metal halide by-product.',
+        why: 'Metal-F bonds are ionic → they release F⁻ easily. F⁻ displaces other halogens by SN2. The very strong C-F bond formed is the thermodynamic driving force.',
+        reaction: { from:'R-Br + AgF', arrow:'→', to:'R-F + AgBr (Swarts)' },
+        examples: ['CH₃Br + AgF → CH₃F + AgBr','CCl₄ + SbF₃ → CCl₂F₂ (Freon-12, used in refrigerants)'],
+        hook: 'Metal fluoride = gentle F⁻ donor. Swap Cl/Br for F without violence'
+      },
+      {
+        id:'h5',
+        reagent: 'NaI / acetone (Finkelstein Reaction)',
+        func: 'R-Cl or R-Br → R-I (Halide Exchange)',
+        concept: 'NaI is soluble in acetone, but NaBr and NaCl are NOT. When NaI reacts with R-Cl/R-Br to give R-I, the NaBr/NaCl precipitates out. This precipitation drives the equilibrium completely forward.',
+        why: 'Le Chatelier\'s principle: removing a product (NaBr/NaCl as precipitate) shifts equilibrium to the right. SN2 mechanism — iodide attacks carbon.',
+        reaction: { from:'R-Br + NaI', arrow:'acetone →', to:'R-I + NaBr↓' },
+        examples: ['CH₃Br + NaI → acetone → CH₃I + NaBr↓','C₂H₅Cl + NaI → acetone → C₂H₅I + NaCl↓'],
+        hook: 'NaI in acetone — the precipitate drives the iodide swap forward'
+      },
+    ],
+    questions: [
+      {
+        q: 'Which reagent is BEST for converting an alcohol to an alkyl chloride because it leaves only gaseous by-products?',
+        options: ['PCl₃', 'SOCl₂', 'HCl/ZnCl₂', 'NaI/acetone'],
+        answer: 1,
+        explanation: 'SOCl₂ gives SO₂ and HCl as by-products — both gases that escape, leaving a pure product. This makes it the best choice for clean reactions.'
+      },
+      {
+        q: 'What is the KEY principle behind the Finkelstein reaction?',
+        options: ['Strong nucleophile attack', 'NaBr/NaCl precipitate drives equilibrium forward', 'Lewis acid activation', 'Gaseous by-products escape'],
+        answer: 1,
+        explanation: 'NaBr and NaCl are insoluble in acetone — they precipitate out. This removes a product and drives the equilibrium to make R-I. Le Chatelier\'s principle in action.'
+      },
+      {
+        q: 'PCl₃ converts ROH to RX because phosphorus forms a strong bond with:',
+        options: ['Carbon', 'Oxygen (P=O)', 'Hydrogen', 'The halide'],
+        answer: 1,
+        explanation: 'Phosphorus forms a very strong P=O bond — stronger than C-O. This thermodynamic preference for P-O over C-O drives the reaction.'
+      },
+      {
+        q: 'The Swarts reaction uses metal fluorides (AgF, SbF₃) to make alkyl fluorides. Why not use F₂ gas directly?',
+        options: ['F₂ is too expensive', 'F₂ is too reactive/violent for controlled fluorination', 'F₂ cannot react with carbon', 'F₂ makes the wrong product'],
+        answer: 1,
+        explanation: 'F₂ is so reactive it causes uncontrolled combustion/explosion with organic compounds. Metal fluorides release F⁻ gently and controllably via SN2.'
+      },
+      {
+        q: 'HCl, HBr, HI can all convert alcohols to alkyl halides. Which is most reactive and why?',
+        options: ['HCl — smallest', 'HBr — middle size', 'HI — I⁻ is the best nucleophile', 'All equally reactive'],
+        answer: 2,
+        explanation: 'Nucleophilicity order in polar solvents: I⁻ > Br⁻ > Cl⁻. Iodide is the largest, most polarisable, and best nucleophile. So HI reacts fastest.'
+      },
+      {
+        q: 'Lucas test uses ZnCl₂/HCl to distinguish 1°, 2°, 3° alcohols. Tertiary alcohols react immediately. Why?',
+        options: ['They have more OH groups', 'They form the most stable (3°) carbocation intermediate', 'They react with ZnCl₂ differently', 'They are more soluble'],
+        answer: 1,
+        explanation: 'Tertiary carbocations (R₃C⁺) are highly stabilised by three alkyl groups donating electrons. This low-energy intermediate forms easily and quickly.'
+      },
+    ]
+  },
+
+  {
+    id: 'benzene',
+    name: 'Benzene Ring Reactions',
+    icon: '⬡',
+    color: 'color-teal',
+    cards: [
+      {
+        id:'b1',
+        reagent: 'Cl₂/FeCl₃ or Cl₂/Fe · Br₂/FeBr₃',
+        func: 'Halogenation of Benzene (Electrophilic Aromatic Substitution)',
+        concept: 'Cl₂ or Br₂ alone cannot attack benzene — not electrophilic enough. FeCl₃ (Lewis acid) grabs one Cl from Cl₂, creating a Cl⁺ equivalent. That electrophilic Cl attacks the ring, substituting for H.',
+        why: 'FeCl₃ + Cl₂ → Cl⁺---FeCl₄⁻ (polarised complex). The Cl with δ+ character is the electrophile. Benzene\'s π-electrons attack it. H leaves to restore aromaticity.',
+        reaction: { from:'C₆H₆ + Cl₂', arrow:'FeCl₃ →', to:'C₆H₅Cl + HCl' },
+        examples: ['Benzene + Cl₂/FeCl₃ → Chlorobenzene + HCl','Benzene + Br₂/FeBr₃ → Bromobenzene + HBr'],
+        hook: 'FeCl₃ activates Cl₂ — without it, Cl₂ is too shy to attack benzene'
+      },
+      {
+        id:'b2',
+        reagent: 'H₂SO₄/HNO₃ (Mixed Acid)',
+        func: 'Nitration of Benzene → Nitrobenzene (C₆H₅NO₂)',
+        concept: 'H₂SO₄ protonates HNO₃, which loses water to form the nitronium ion (NO₂⁺). This powerful electrophile attacks the benzene ring. NO₂ group is installed.',
+        why: 'H₂SO₄ + HNO₃ → NO₂⁺ + HSO₄⁻ + H₂O. NO₂⁺ is the actual attacking electrophile with a full positive charge on N.',
+        reaction: { from:'C₆H₆ + HNO₃', arrow:'H₂SO₄ →', to:'C₆H₅NO₂ + H₂O' },
+        examples: ['Benzene + mixed acid → Nitrobenzene (yellow liquid, bitter almond smell)','Nitrobenzene → Sn/HCl → Aniline (key industrial route)'],
+        hook: 'Mixed acid makes NO₂⁺ bullet — it lodges itself in the benzene ring'
+      },
+      {
+        id:'b3',
+        reagent: 'CH₃Cl/AlCl₃ · RCOCl/AlCl₃ (Friedel-Crafts)',
+        func: 'Alkylation and Acylation of Benzene',
+        concept: 'AlCl₃ rips the Cl off alkyl/acyl chloride to generate a carbocation (R⁺) or acylium ion (RCO⁺). These electrophiles attack benzene. Acylation preferred: acylium doesn\'t rearrange, and product deactivates ring (no polyacylation).',
+        why: 'AlCl₃ + RCl → R⁺ + AlCl₄⁻ (alkylation). AlCl₃ + RCOCl → RCO⁺ + AlCl₄⁻ (acylation). RCO⁺ is stable by resonance (R-C≡O⁺).',
+        reaction: { from:'C₆H₆ + CH₃COCl', arrow:'AlCl₃ →', to:'C₆H₅COCH₃ + HCl' },
+        examples: ['Benzene + CH₃Cl/AlCl₃ → Toluene + HCl (alkylation)','Benzene + CH₃COCl/AlCl₃ → Acetophenone + HCl (acylation)'],
+        hook: 'AlCl₃ generates the electrophile. Acylation preferred — acylium stable, no rearrangement'
+      },
+      {
+        id:'b4',
+        reagent: 'H₂SO₄ (conc.) · H₂SO₄/HNO₃',
+        func: 'Sulphonation of Benzene · Also: Nitration reminder',
+        concept: 'Conc. H₂SO₄ generates SO₃ which attacks benzene to give benzenesulphonic acid (-SO₃H). REVERSIBLE — dilute acid/steam removes the group. This reversibility makes it useful as a "blocking group" in synthesis.',
+        why: 'SO₃ is electrophilic at S (three S=O bonds pull electrons away). Attacks benzene\'s π-electrons. Reverse: steam/dilute acid re-adds water across C-S bond.',
+        reaction: { from:'C₆H₆ + H₂SO₄', arrow:'conc, heat →', to:'C₆H₅SO₃H' },
+        examples: ['Benzene + conc. H₂SO₄ → Benzenesulphonic acid','Benzenesulphonic acid + steam (170°C) → Benzene + H₂SO₄ (reversed!)'],
+        hook: 'H₂SO₄ puts SO₃H on benzene — and can take it back. Temporary blocking group'
+      },
+      {
+        id:'b5',
+        reagent: 'Cl₂/hν (UV light)',
+        func: 'Free Radical Chlorination of SIDE CHAIN (not the ring)',
+        concept: 'UV light splits Cl-Cl into two Cl• radicals (homolysis). Radicals attack the benzylic C-H (weakest C-H). This is FREE RADICAL mechanism — completely different from FeCl₃ which is ionic and attacks the ring.',
+        why: 'UV provides energy for homolytic Cl-Cl cleavage → 2 Cl•. Benzylic C-H is weakest (stabilised radical). Chain mechanism: Cl• + R-H → HCl + R• → R• + Cl₂ → R-Cl + Cl•',
+        reaction: { from:'C₆H₅CH₃ + Cl₂', arrow:'hν →', to:'C₆H₅CH₂Cl + HCl' },
+        examples: ['Toluene + Cl₂/hν → Benzyl chloride + HCl (side chain)','Methane + Cl₂/hν → CH₃Cl (alkane chlorination)'],
+        hook: 'hν (light) = radical = attacks side chain. FeCl₃ = ionic = attacks ring. Condition tells you where!'
+      },
+    ],
+    questions: [
+      {
+        q: 'Why does FeCl₃ need to be added for chlorination of benzene? Cl₂ alone doesn\'t work because:',
+        options: ['Cl₂ is too large to fit into the ring', 'Cl₂ is not electrophilic enough to attack the electron-rich benzene ring', 'Cl₂ reacts with FeCl₃ first to make a different compound', 'FeCl₃ activates the benzene ring'],
+        answer: 1,
+        explanation: 'Benzene\'s π-electrons actually repel electrophiles unless they are strong enough. Cl₂ alone is not. FeCl₃ activates Cl₂ by making one Cl electrophilic (δ+).'
+      },
+      {
+        q: 'What is the actual attacking electrophile in the nitration of benzene?',
+        options: ['HNO₃', 'H₂SO₄', 'NO₂⁺ (nitronium ion)', 'NO₃⁻'],
+        answer: 2,
+        explanation: 'H₂SO₄ protonates HNO₃, which loses water to form NO₂⁺. This nitronium ion is the actual electrophile that attacks benzene.'
+      },
+      {
+        q: 'Friedel-Crafts acylation is preferred over alkylation in synthesis. Why?',
+        options: ['Acylation is faster', 'Acylium ion doesn\'t rearrange AND the product deactivates ring (no polyacylation)', 'AlCl₃ is not needed for acylation', 'Alkylation only works for methyl groups'],
+        answer: 1,
+        explanation: 'Carbocations (in alkylation) can rearrange to more stable forms, giving unexpected products. Acylium RCO⁺ is resonance-stabilised and doesn\'t rearrange. Also, the ketone product deactivates the ring so only one substitution occurs.'
+      },
+      {
+        q: 'Toluene + Cl₂ under UV light gives benzyl chloride. Toluene + Cl₂ with FeCl₃ gives chlorotoluene. What is the KEY DIFFERENCE?',
+        options: ['UV light makes Cl₂ more reactive', 'UV = free radical (attacks side chain). FeCl₃ = ionic/electrophilic (attacks ring)', 'Temperature difference', 'UV makes HCl while FeCl₃ doesn\'t'],
+        answer: 1,
+        explanation: 'UV light causes homolytic cleavage → Cl radicals → attack weakest C-H (benzylic, on side chain). FeCl₃ creates ionic Cl⁺ equivalent → electrophilic aromatic substitution on the ring. Same reagent, completely different mechanism and location.'
+      },
+      {
+        q: 'Benzenesulphonic acid can be converted BACK to benzene by:',
+        options: ['Adding NaOH', 'Heating with dilute acid or steam', 'Adding more H₂SO₄', 'UV irradiation'],
+        answer: 1,
+        explanation: 'Sulphonation is reversible — steam or dilute acid at 170°C re-adds water across the C-S bond, removing the SO₃H group. This is why sulphonate is called a "blocking group" — temporary and removable.'
+      },
+    ]
+  },
+
+  {
+    id: 'diazo',
+    name: 'Diazotisation Chemistry',
+    icon: '🧊',
+    color: 'color-blue',
+    cards: [
+      {
+        id:'d1',
+        reagent: 'NaNO₂/HCl at 0–5°C',
+        func: 'Aniline (ArNH₂) → Diazonium Salt (ArN₂⁺Cl⁻)',
+        concept: 'NaNO₂ + HCl → HNO₂ (nitrous acid) in situ. HNO₂ converts -NH₂ to -N₂⁺. MUST stay at 0–5°C — above this, diazonium decomposes. Works ONLY for aromatic primary amines.',
+        why: 'H⁺ + HNO₂ → NO⁺. NO⁺ attacks the N of -NH₂ → nitrosamine → rearrangement → diazonium. Aromaticity stabilises the product. Aliphatic diazonium immediately decomposes.',
+        reaction: { from:'ArNH₂ + NaNO₂ + HCl', arrow:'0–5°C →', to:'ArN₂⁺Cl⁻ + H₂O' },
+        examples: ['C₆H₅NH₂ + NaNO₂/HCl (0–5°C) → C₆H₅N₂⁺Cl⁻ (benzenediazonium chloride)','Only aromatic 1° amines give stable diazonium salts'],
+        hook: 'Ice cold NaNO₂/HCl = -NH₂ becomes -N₂⁺. Above 5°C it decomposes!'
+      },
+      {
+        id:'d2',
+        reagent: 'CuCl · CuBr · CuCN · KI · H₂O · H₃PO₂ (Sandmeyer & others)',
+        func: 'Diazonium Salt → Various Products by replacing N₂⁺',
+        concept: 'N₂⁺ is the best leaving group — it leaves as N₂ gas. Different reagents swap it for different groups. CuX salts need Cu(I) to catalyse. KI works directly. H₂O gives phenol. H₃PO₂ reduces away N₂⁺ to give benzene.',
+        why: 'Cu(I) → Cu(II) + e⁻. The electron reduces ArN₂⁺ → Ar• + N₂. Ar• + CuX → ArX. KI: I⁻ is strong enough nucleophile to directly displace N₂⁺.',
+        reaction: { from:'ArN₂⁺Cl⁻ + CuCl', arrow:'Sandmeyer →', to:'ArCl + N₂ (Sandmeyer)' },
+        examples: ['Diazonium + CuCl → Chlorobenzene + N₂', 'Diazonium + CuBr → Bromobenzene + N₂', 'Diazonium + CuCN → Benzonitrile (C₆H₅CN) + N₂', 'Diazonium + KI → Iodobenzene + N₂ (no Cu needed)', 'Diazonium + H₂O → Phenol + N₂', 'Diazonium + H₃PO₂ → Benzene + N₂'],
+        hook: 'N₂⁺ is a placeholder — swap it for Cl, Br, CN, I, OH, or H as needed'
+      },
+      {
+        id:'d3',
+        reagent: 'HBF₄ or NaBF₄ (Balz-Schiemann)',
+        func: 'Diazonium Chloride → Fluorobenzene',
+        concept: 'Direct ring fluorination is very difficult. Instead: convert diazonium to diazonium tetrafluoroborate (stable solid). Dry heating decomposes it to aryl fluoride + N₂ + BF₃.',
+        why: 'BF₄⁻ is a non-nucleophilic anion that stabilises diazonium as a solid. Dry heat causes F⁻ transfer from BF₄⁻ to the aryl group as N₂ is expelled.',
+        reaction: { from:'ArN₂⁺Cl⁻ + HBF₄', arrow:'→ solid → heat →', to:'ArF + N₂ + BF₃' },
+        examples: ['Benzenediazonium chloride + HBF₄ → Benzenediazonium BF₄⁻ (isolate) → dry heat → Fluorobenzene + N₂ + BF₃'],
+        hook: 'Balz-Schiemann: diazonium + HBF₄ → stable salt → dry heat → fluorobenzene'
+      },
+      {
+        id:'d4',
+        reagent: 'Coupling: Diazonium + Phenol/Amine',
+        func: 'Coupling Reaction → Azo Dye (Ar-N=N-Ar\')',
+        concept: 'Diazonium ion (Ar-N₂⁺) is a weak electrophile — it can only attack very electron-rich rings. Phenol (in alkaline medium, as phenoxide) and aromatic amines provide enough electron density. Product: azo compound (-N=N- bridge) which is intensely coloured.',
+        why: 'Diazonium attacks para position of phenoxide/amine (most electron-rich). C=N-N bond forms, losing H. The extended conjugation across -N=N- gives the colour.',
+        reaction: { from:'ArN₂⁺ + HO-Ar\'', arrow:'NaOH →', to:'Ar-N=N-Ar\'-OH (azo dye)' },
+        examples: ['Benzenediazonium + β-naphthol + NaOH → orange/red azo dye','Used in Azo Dye test for aromatic primary amines (aniline)'],
+        hook: 'Diazonium is a mild electrophile — only electron-rich rings can accept it. N=N bridge = colour'
+      },
+    ],
+    questions: [
+      {
+        q: 'Why must diazotisation be carried out at 0–5°C?',
+        options: ['NaNO₂ decomposes at higher temp', 'Diazonium salt is unstable and decomposes above 5°C', 'HCl evaporates at higher temp', 'The reaction is endothermic'],
+        answer: 1,
+        explanation: 'Diazonium salts (Ar-N₂⁺) are thermally unstable. Above 5°C they decompose rapidly (losing N₂ gas). The ice bath maintains the low temperature needed to keep the diazonium intact for further reactions.'
+      },
+      {
+        q: 'Which reagent converts diazonium chloride to IODOBENZENE without needing copper?',
+        options: ['CuCl', 'CuBr', 'KI', 'H₂O'],
+        answer: 2,
+        explanation: 'KI works directly — I⁻ is a strong enough nucleophile to displace N₂⁺ without needing Cu(I) catalysis. For Cl and Br, CuCl/CuBr (Sandmeyer) are needed because Cl⁻ and Br⁻ are weaker nucleophiles.'
+      },
+      {
+        q: 'H₃PO₂ reacts with diazonium chloride. What product forms?',
+        options: ['Fluorobenzene', 'Phenol', 'Benzene (deamination)', 'Aniline'],
+        answer: 2,
+        explanation: 'H₃PO₂ is a reducing agent. It reduces the diazonium — the N₂⁺ group is removed as N₂ gas and replaced by H. Net result: the -NH₂ group is completely removed → benzene. This is called reductive deamination.'
+      },
+      {
+        q: 'Why does diazonium coupling only work with very electron-rich aromatic rings (phenol, aniline)?',
+        options: ['Diazonium is a weak nucleophile', 'Diazonium N₂⁺ is a WEAK electrophile — needs activated rings to react', 'Phenol provides HCl for the reaction', 'Temperature must be kept low'],
+        answer: 1,
+        explanation: 'Diazonium Ar-N₂⁺ is a resonance-stabilised electrophile — not very reactive. Ordinary benzene rings won\'t react with it. Only electron-donating groups (-OH, -NH₂) activate the ring enough for coupling.'
+      },
+      {
+        q: 'The Balz-Schiemann reaction converts diazonium to fluorobenzene. The ESSENTIAL step is:',
+        options: ['Adding HF gas', 'Converting to diazonium BF₄⁻ first, then DRY heating', 'Adding CuF catalyst', 'Reacting at 0°C with fluorine'],
+        answer: 1,
+        explanation: 'The diazonium BF₄⁻ salt is stable as a solid. Only on DRY heating does it decompose: ArN₂⁺BF₄⁻ → ArF + N₂ + BF₃. Water must be absent — that\'s why the BF₄⁻ intermediate is isolated first.'
+      },
+    ]
+  },
+
+  {
+    id: 'reduction',
+    name: 'Reduction Reagents',
+    icon: '⬇️',
+    color: 'color-teal',
+    cards: [
+      {
+        id:'r1',
+        reagent: 'NaBH₄ (sodium borohydride)',
+        func: 'Mild Reducer: Aldehydes/Ketones → Alcohols ONLY',
+        concept: 'NaBH₄ delivers H⁻ (hydride) to the electrophilic C of C=O. Selective: reduces aldehydes and ketones to alcohols, but CANNOT reduce esters, acids, or amides. Safe in water/alcohol solvents.',
+        why: 'NaBH₄ is a mild hydride donor. Ester and acid C=O are much less electrophilic (adjacent O or OH reduces their electrophilicity). NaBH₄ doesn\'t have enough "push" to reduce them.',
+        reaction: { from:'RCHO or RCOR\'', arrow:'NaBH₄, then H₂O →', to:'RCH₂OH or RCHOHR\'' },
+        examples: ['CH₃CHO + NaBH₄ → CH₃CH₂OH (ethanol)','Cyclohexanone + NaBH₄ → Cyclohexanol'],
+        hook: 'NaBH₄ = scalpel. Cuts only aldehyde/ketone. Ignores esters and acids'
+      },
+      {
+        id:'r2',
+        reagent: 'LiAlH₄ (LAH — lithium aluminium hydride)',
+        func: 'Strong Reducer: Reduces EVERYTHING (acids, esters, amides, nitro groups, nitriles)',
+        concept: 'LAH delivers 4 H⁻ ions and reduces almost everything with a C=O or C=N bond. Carboxylic acids, esters, amides → alcohols/amines. Nitro → amine. Nitrile → amine. REACTS VIOLENTLY WITH WATER — must use dry ether.',
+        why: 'LAH has 4 hydride ions per formula unit — very strong reducer. The Al-H bonds are more polarised than B-H in NaBH₄, making H⁻ more reactive.',
+        reaction: { from:'R-COOH', arrow:'LiAlH₄ / ether →', to:'R-CH₂OH (alcohol)' },
+        examples: ['CH₃COOH + LAH → CH₃CH₂OH (ethanol)', 'CH₃CONH₂ + LAH → CH₃CH₂NH₂ (ethylamine)', 'C₆H₅NO₂ + LAH → C₆H₅NH₂ (aniline)'],
+        hook: 'LAH = sledgehammer. Reduces everything. Never use with water — use dry ether'
+      },
+      {
+        id:'r3',
+        reagent: 'H₂ / Ni or H₂ / Pd (Catalytic Hydrogenation)',
+        func: 'Reduces C=C, C=O, C≡N on metal surface',
+        concept: 'H₂ alone is unreactive with organics. The metal surface (Ni, Pd, Pt) adsorbs both H₂ and the substrate, splitting H-H bond and facilitating addition across double/triple bonds. Syn addition (both H from same face).',
+        why: 'Metal catalyses H-H homolytic cleavage. Surface-adsorbed H atoms are delivered to adjacent adsorbed substrate molecule. Very different from ionic hydride mechanisms.',
+        reaction: { from:'C=C or C=O or C≡N', arrow:'H₂/Ni or H₂/Pd →', to:'Saturated product' },
+        examples: ['CH₂=CH₂ + H₂/Ni → CH₃CH₃ (ethane)','CH₃CHO + H₂/Pd → CH₃CH₂OH (ethanol)','CH₃CN + H₂/Ni → CH₃CH₂NH₂ (ethylamine)'],
+        hook: 'Metal surface is the matchmaker — brings H₂ and substrate together to react'
+      },
+      {
+        id:'r4',
+        reagent: 'BH₃ / H₂O₂/OH⁻ (Hydroboration-Oxidation)',
+        func: 'Alkenes → Anti-Markovnikov Alcohols',
+        concept: 'Two steps: BH₃ adds H to the more-substituted C and B to the less-substituted C (anti-Markovnikov). H₂O₂/OH⁻ then replaces B with OH. Net: OH lands on the LESS substituted carbon — opposite to acid-catalysed hydration.',
+        why: 'BH₃ is electron-deficient (only 6e on B). B goes to less hindered carbon. Oxidation step (H₂O₂) replaces C-B with C-OH with retention of configuration. Syn addition throughout.',
+        reaction: { from:'CH₃CH=CH₂', arrow:'1)BH₃ 2)H₂O₂/OH⁻ →', to:'CH₃CH₂CH₂OH (propan-1-ol)' },
+        examples: ['Propene + BH₃/H₂O₂ → Propan-1-ol (anti-Markovnikov)', 'Compare: propene + H₂O/H⁺ → Propan-2-ol (Markovnikov)'],
+        hook: 'BH₃ puts OH on the WRONG end. Anti-Markovnikov = opposite of what H₂SO₄/H₂O gives'
+      },
+      {
+        id:'r5',
+        reagent: 'RMgX / H₃O⁺ (Grignard Reagent)',
+        func: 'Builds Alcohols: HCHO→1°, RCHO→2°, RCOR→3°. Also: RCN→Ketone',
+        concept: 'Grignard = carbon nucleophile (R⁻). It attacks the electrophilic C of any C=O. The type of carbonyl determines the alcohol class. After reaction, acid workup (H₃O⁺) protonates the alkoxide to give the alcohol.',
+        why: 'R-MgX has a very polarised C-Mg bond (C is δ−, Mg is δ+). The carbanion character of C makes it nucleophilic. It attacks δ+ C in C=O. MUST use anhydrous conditions — water destroys Grignard.',
+        reaction: { from:'RCHO + R\'MgX', arrow:'then H₃O⁺ →', to:'R-CHOHR\' (2° alcohol)' },
+        examples: ['HCHO + CH₃MgBr → H₃O⁺ → CH₃CH₂OH (1° alcohol)','CH₃CHO + CH₃MgBr → H₃O⁺ → CH₃CH(OH)CH₃ (2° alcohol)','Acetone + CH₃MgBr → H₃O⁺ → (CH₃)₃COH (3° alcohol)'],
+        hook: 'Grignard = carbon nucleophile. HCHO→1°, aldehyde→2°, ketone→3°. Builds new C-C bonds'
+      },
+    ],
+    questions: [
+      {
+        q: 'You want to reduce an ester (RCOOR\') to an alcohol. Which reagent should you use?',
+        options: ['NaBH₄', 'H₂/Pd', 'LiAlH₄ (LAH)', 'BH₃/H₂O₂'],
+        answer: 2,
+        explanation: 'NaBH₄ cannot reduce esters — they are not electrophilic enough for it. Only LiAlH₄ (the "sledgehammer") is powerful enough to reduce esters, acids, and amides.'
+      },
+      {
+        q: 'LiAlH₄ (LAH) must be used in DRY ETHER, never in water. Why?',
+        options: ['Water dissolves LAH too quickly', 'Water reacts violently with LAH (destroys it and creates H₂ gas)', 'Water makes the product less pure', 'Ether helps the reduction mechanism'],
+        answer: 1,
+        explanation: 'LAH reacts violently with water: LiAlH₄ + 4H₂O → LiOH + Al(OH)₃ + 4H₂↑ (explosion risk). It must be used in anhydrous (dry) ether. After the reduction is done, water is added carefully to work up the product.'
+      },
+      {
+        q: 'Propene + BH₃/H₂O₂/OH⁻ gives propan-1-ol. Propene + H₂O/H⁺ gives propan-2-ol. This difference is called:',
+        options: ['Stereoselectivity', 'Anti-Markovnikov vs Markovnikov addition', 'Oxidation vs reduction', 'Syn vs anti addition'],
+        answer: 1,
+        explanation: 'Markovnikov rule: H goes to the carbon with more H (in acid-catalysed hydration). Hydroboration-oxidation gives the anti-Markovnikov product: OH goes to the less substituted carbon. Same starting material, opposite regioselectivity.'
+      },
+      {
+        q: 'A Grignard reagent (R-MgX) is a powerful nucleophile. If you react it with FORMALDEHYDE (HCHO), you get:',
+        options: ['A 3° alcohol', 'A 2° alcohol', 'A 1° alcohol (primary)', 'An aldehyde'],
+        answer: 2,
+        explanation: 'HCHO has only one C. After Grignard adds its R group and acid workup, you get R-CH₂OH — a PRIMARY alcohol. Formaldehyde → 1°, other aldehydes → 2°, ketones → 3°. The carbonyl type determines the product class.'
+      },
+      {
+        q: 'Which reagent does catalytic hydrogenation (H₂/Ni) and which does ionic hydride reduction (NaBH₄) have in common?',
+        options: ['Both use H₂ gas', 'Both reduce aldehydes and ketones to alcohols', 'Both work in water', 'Both use metal catalysts'],
+        answer: 1,
+        explanation: 'Both reduce aldehydes and ketones to alcohols — this is their common function. The mechanisms are completely different: H₂/Ni uses surface catalysis (heterogeneous), while NaBH₄ uses ionic hydride delivery in solution.'
+      },
+    ]
+  },
+
+  {
+    id: 'carbonyl',
+    name: 'Carbonyl Chemistry',
+    icon: '⚖️',
+    color: 'color-purple',
+    cards: [
+      {
+        id:'c1',
+        reagent: 'PCC (Pyridinium Chlorochromate)',
+        func: '1° Alcohol → Aldehyde (STOPS HERE) · 2° Alcohol → Ketone',
+        concept: 'PCC is a mild Cr(VI) oxidant in non-aqueous conditions. Oxidises 1° alcohols to aldehydes and STOPS — cannot continue to carboxylic acid (no water means no over-oxidation). Oxidises 2° alcohols to ketones.',
+        why: 'In aqueous conditions, aldehydes hydrate to geminal diols which can be further oxidised. PCC operates in dry CH₂Cl₂ — no water, no hydration, no over-oxidation. The aldehyde is protected.',
+        reaction: { from:'RCH₂OH (1° alcohol)', arrow:'PCC, CH₂Cl₂ →', to:'RCHO (aldehyde — stops here!)' },
+        examples: ['CH₃CH₂OH + PCC → CH₃CHO (ethanal) — does NOT go to acetic acid','Cyclohexanol + PCC → Cyclohexanone'],
+        hook: 'PCC = polite oxidant. Stops at aldehyde. KMnO₄ would burn all the way to acid'
+      },
+      {
+        id:'c2',
+        reagent: 'Zn-Hg / conc. HCl (Clemmensen) · H₂NNH₂/KOH (Wolff-Kishner)',
+        func: 'Carbonyl Compound → Alkane (C=O completely removed)',
+        concept: 'Two ways to remove C=O completely (both give CH₂). Clemmensen: acid conditions (Zn amalgam + HCl). Wolff-Kishner: basic conditions (hydrazine → hydrazone → KOH/heat expels N₂). Choose based on rest of molecule.',
+        why: 'Clemmensen: Zn-Hg surface provides electrons in acid. Wolff-Kishner: hydrazone C=NNH₂ loses N₂ under base/heat. Both convert C=O → CH₂ + H₂O/N₂.',
+        reaction: { from:'R-CO-R\' ', arrow:'Zn-Hg/HCl OR H₂NNH₂/KOH →', to:'R-CH₂-R\' + H₂O/N₂' },
+        examples: ['Acetophenone + Zn-Hg/HCl → Ethylbenzene (C=O removed, chain extended)', 'Acetone + H₂NNH₂/KOH → Propane + N₂'],
+        hook: 'Clemmensen = acid kills C=O. Wolff-Kishner = base kills C=O. Twins with different conditions'
+      },
+      {
+        id:'c3',
+        reagent: 'dil. NaOH (Aldol) · conc. NaOH/KOH (Cannizzaro)',
+        func: 'Aldol: two carbonyls join. Cannizzaro: one oxidised, one reduced.',
+        concept: 'Aldol: dil. NaOH removes α-H → enolate (nucleophile) attacks C=O of another molecule. β-hydroxy aldehyde forms. Heat → C=C (crotonaldehyde type). Cannizzaro: aldehydes WITHOUT α-H cannot form enolate → disproportionation instead (H⁻ transfer from one to another).',
+        why: 'Aldol: α-H is weakly acidic (between two electron-withdrawing groups). NaOH removes it → carbanion attacks C=O. Cannizzaro: no α-H = no enolate = no aldol. OH⁻ attacks one CHO → alkoxide → donates H⁻ to second CHO.',
+        reaction: { from:'2 CH₃CHO + dil. NaOH', arrow:'→ then heat →', to:'CH₃CH=CHCHO (crotonaldehyde)' },
+        examples: ['2 ethanal + NaOH → 3-hydroxybutanal (aldol) → heat → crotonaldehyde', '2 HCHO + NaOH → HCOONa + CH₃OH (Cannizzaro — HCHO has no α-H)'],
+        hook: 'Aldol: enolate attacks C=O. Cannizzaro: no α-H = one gives H to other. Spot the α-H first!'
+      },
+      {
+        id:'c4',
+        reagent: '2,4-DNP · Tollens\' · Fehling\'s · Iodoform (NaOH+I₂)',
+        func: 'Identification Tests for Carbonyl Compounds',
+        concept: '2,4-DNP: orange ppt with ANY C=O. Tollens\': silver mirror with ALDEHYDES (and HCOOH). Fehling\'s: brick red ppt with ALIPHATIC aldehydes only. Iodoform: yellow CHI₃ ppt with CH₃CO- group.',
+        why: 'Tollens\' Ag⁺ is reduced to Ag by aldehyde (reducing agent). Ketones can\'t do this. Fehling\'s Cu²⁺ is reduced to Cu₂O — aromatic aldehydes too stable. Iodoform: OI⁻ iodinates CH₃ group next to C=O → CHI₃ precipitates.',
+        reaction: { from:'RCHO + Tollens\'', arrow:'→', to:'Silver mirror (Ag metal)' },
+        examples: ['CH₃CHO + 2,4-DNP → orange ppt ✓ (any C=O)', 'CH₃CHO + Tollens\' → silver mirror ✓', 'CH₃COCH₃ + Tollens\' → no mirror ✗', 'CH₃CHO + NaOH+I₂ → CHI₃ (yellow) ✓'],
+        hook: 'Tollens = silver mirror = aldehyde. Fehling = brick red = aliphatic aldehyde. Iodoform = yellow = CH₃CO group'
+      },
+      {
+        id:'c5',
+        reagent: 'HCN · NaHSO₃ · ROH/HCl · HOCH₂CH₂OH',
+        func: 'Nucleophilic Addition to C=O (various products)',
+        concept: 'HCN: CN⁻ adds to C=O → cyanohydrin (both OH and CN on same C). NaHSO₃: sulphite adds → crystalline adduct (purification trick for aldehydes). ROH: adds → hemiacetal, then acetal. Ethylene glycol: cyclic ketal (protecting group).',
+        why: 'All are nucleophilic additions. The nucleophile (CN⁻, HSO₃⁻, RO⁻) attacks the electrophilic C of C=O. The O becomes the anion, picks up H⁺. Acetals/ketals: OH of hemiacetal replaced by OR.',
+        reaction: { from:'RCHO + HCN', arrow:'→', to:'RCH(OH)(CN) (cyanohydrin)' },
+        examples: ['CH₃CHO + HCN → CH₃CH(OH)CN (cyanohydrin of ethanal)','CH₃CHO + NaHSO₃ → crystalline adduct (purify by making adduct, then decompose)'],
+        hook: 'HCN opens C=O: CN on one side, OH on the other. Extends chain by 1 carbon'
+      },
+    ],
+    questions: [
+      {
+        q: 'You want to make benzaldehyde (C₆H₅CHO) from benzoyl chloride (C₆H₅COCl). Which reagent gives aldehyde without over-reducing to alcohol?',
+        options: ['LiAlH₄', 'NaBH₄', 'H₂/Pd-BaSO₄ (Rosenmund)', 'H₂/Ni'],
+        answer: 2,
+        explanation: 'Rosenmund reduction uses POISONED Pd/BaSO₄. The BaSO₄ partially deactivates Pd, so it can only reduce the C-Cl bond but not the resulting C=O further. Normal Pd would over-reduce to benzyl alcohol.'
+      },
+      {
+        q: 'Clemmensen and Wolff-Kishner both convert C=O to CH₂. When would you choose Wolff-Kishner over Clemmensen?',
+        options: ['When you need faster reaction', 'When the molecule contains acid-sensitive groups that would be destroyed by Zn-Hg/HCl', 'When the starting material is aromatic', 'When you don\'t have Zn available'],
+        answer: 1,
+        explanation: 'Clemmensen uses conc. HCl — this would destroy acid-sensitive groups (esters, certain N-compounds, etc.). Wolff-Kishner uses KOH/base conditions — safe for acid-sensitive substrates. Choose Clemmensen when molecule tolerates acid, Wolff-Kishner when it tolerates base.'
+      },
+      {
+        q: 'Formaldehyde (HCHO) undergoes Cannizzaro reaction in NaOH, NOT aldol condensation. Why?',
+        options: ['HCHO is too small', 'HCHO has no α-hydrogen — cannot form enolate for aldol', 'NaOH is too concentrated', 'Formaldehyde is not a real aldehyde'],
+        answer: 1,
+        explanation: 'Aldol requires an α-H (H on the carbon adjacent to C=O). Formaldehyde is H-CHO — the carbonyl C has only H, no α-carbon at all. Without α-H, no enolate, no aldol. The only option is Cannizzaro disproportionation.'
+      },
+      {
+        q: 'Acetone + 2,4-DNP gives an orange precipitate. Acetone + Tollens\' gives NO silver mirror. This tells you:',
+        options: ['Acetone is not a carbonyl compound', 'Acetone is a KETONE — has C=O (positive 2,4-DNP) but cannot reduce Ag⁺ (negative Tollens\')', 'Acetone is a secondary alcohol', 'Tollens\' only works with aromatic compounds'],
+        answer: 1,
+        explanation: '2,4-DNP tests for any C=O — both aldehydes and ketones give it. Tollens\' specifically tests for reducing ability — only aldehydes (RCHO) can reduce Ag⁺ to Ag. Ketones cannot. Together: orange ppt + no mirror = KETONE.'
+      },
+      {
+        q: 'NaHSO₃ forms a crystalline addition product with aldehydes. This is useful because:',
+        options: ['It permanently converts the aldehyde to acid', 'The adduct can be isolated (purified), then acid/base treatment regenerates the pure aldehyde', 'It makes the aldehyde more stable', 'It converts aldehydes to ketones'],
+        answer: 1,
+        explanation: 'The bisulphite adduct is crystalline and solid — easy to isolate by filtration. Adding Na₂CO₃ (base) or dilute HCl (acid) reverses the reaction, releasing the pure aldehyde. This is a classic purification technique for liquid aldehydes.'
+      },
+    ]
+  },
+
+  {
+    id: 'carboxylic',
+    name: 'Carboxylic Acid Reactions',
+    icon: '🏭',
+    color: 'color-red',
+    cards: [
+      {
+        id:'ca1',
+        reagent: 'SOCl₂ / PCl₃ / PCl₅',
+        func: 'Carboxylic Acid → Acid Chloride (R-COCl)',
+        concept: 'The -OH of COOH is replaced by -Cl. Acid chlorides are the most reactive carboxylic acid derivatives — they react with anything (water, alcohols, amines). Used as activated intermediates in synthesis.',
+        why: 'Cl is a much better leaving group than OH. Once you make the acid chloride, subsequent reactions (with ROH, NH₃, etc.) are much faster and go to completion.',
+        reaction: { from:'R-COOH + SOCl₂', arrow:'→', to:'R-COCl + SO₂↑ + HCl↑' },
+        examples: ['CH₃COOH + SOCl₂ → CH₃COCl (acetyl chloride) + SO₂ + HCl','C₆H₅COOH + PCl₅ → C₆H₅COCl (benzoyl chloride) + POCl₃ + HCl'],
+        hook: 'SOCl₂ converts COOH to COCl — acid chloride is the most reactive COOH derivative'
+      },
+      {
+        id:'ca2',
+        reagent: 'ROH / conc. H₂SO₄ (Fischer Esterification)',
+        func: 'Carboxylic Acid + Alcohol → Ester + Water (Reversible)',
+        concept: 'H₂SO₄ protonates C=O → makes it more electrophilic → alcohol O attacks → tetrahedral intermediate → water leaves → ester. Reversible (equilibrium). Push forward: excess alcohol OR remove water.',
+        why: 'This is an equilibrium reaction. Le Chatelier: more alcohol or less water shifts equilibrium to ester. H₂SO₄ is the catalyst (regenerated). Mechanism: AAC2 — bimolecular acyl substitution.',
+        reaction: { from:'CH₃COOH + C₂H₅OH', arrow:'H₂SO₄, Δ ⇌', to:'CH₃COOC₂H₅ + H₂O' },
+        examples: ['Acetic acid + ethanol → Ethyl acetate (nail polish remover smell)','Acetic acid + methanol → Methyl acetate (fruity smell)'],
+        hook: 'Acid + Alcohol + H₂SO₄ ⇌ Ester + Water. Reversible! Use excess alcohol to push forward'
+      },
+      {
+        id:'ca3',
+        reagent: 'NaOH/CaO (Soda Lime)',
+        func: 'Decarboxylation: Carboxylate Salt → Alkane (chain shrinks by 1 C)',
+        concept: 'The sodium salt of a carboxylic acid + soda lime (NaOH + CaO) → alkane. The COOH group is lost as CO₂, which CaO absorbs. The remaining chain gets an H from NaOH. Net: one carbon shorter.',
+        why: 'NaOH provides strong base to decarboxylate. CaO absorbs the CO₂ produced, preventing the reverse reaction. Le Chatelier: removing CO₂ drives decarboxylation forward.',
+        reaction: { from:'CH₃COONa + NaOH/CaO', arrow:'heat →', to:'CH₄ + Na₂CO₃' },
+        examples: ['Sodium acetate (2C) + soda lime → Methane (1C)','Sodium propanoate (3C) + soda lime → Ethane (2C)'],
+        hook: 'Soda lime chops off COOH as CO₂. Chain shrinks by one carbon'
+      },
+      {
+        id:'ca4',
+        reagent: 'Cl₂/Red P (HVZ) · NH₃/heat · P₄O₁₀',
+        func: 'HVZ: α-Halogens. NH₃: Amide. P₄O₁₀: Nitrile from Amide',
+        concept: 'HVZ: Red P converts acid to acyl halide → halogen attacks α-C selectively. NH₃/heat: first ammonium salt → heating → amide (-CONH₂). P₄O₁₀: dehydrates amide → nitrile (-CN). Each step removes water or adds N.',
+        why: 'HVZ: Red P activates acid to acyl halide (α-H more acidic). NH₃: replaces OH with NH₂ via condensation. P₄O₁₀: most powerful dehydrating agent — removes H₂O from amide to give nitrile.',
+        reaction: { from:'CH₃CONH₂ (amide)', arrow:'P₄O₁₀ →', to:'CH₃CN (nitrile) + H₂O' },
+        examples: ['CH₃COOH + Cl₂/Red P → ClCH₂COOH (α-chloroacetic acid)','CH₃COOH + NH₃ → heat → CH₃CONH₂ (acetamide)','CH₃CONH₂ + P₄O₁₀ → CH₃CN (acetonitrile)'],
+        hook: 'HVZ = halogen hits α-C. NH₃/heat = amide. P₄O₁₀ = amide loses water = nitrile'
+      },
+    ],
+    questions: [
+      {
+        q: 'Why is Fischer esterification REVERSIBLE while saponification (NaOH + ester) is NOT?',
+        options: ['NaOH is stronger than H₂SO₄', 'Saponification forms RCOOH as product, but NaOH immediately converts it to RCOONa (salt) — the equilibrium is permanently pulled forward', 'Fischer uses an acid catalyst, saponification uses base', 'The mechanisms are completely different'],
+        answer: 1,
+        explanation: 'In Fischer esterification, the carboxylic acid product can react with the alcohol again (reversible). In saponification, NaOH instantly neutralises any RCOOH produced → RCOONa (salt). Salts don\'t react with alcohols, so the reverse reaction is impossible. The equilibrium is driven to completion.'
+      },
+      {
+        q: 'Sodium acetate (CH₃COONa, 2 carbons) is heated with soda lime. What product forms?',
+        options: ['Ethane (2C)', 'Methane (1C)', 'Ethylene (2C)', 'Carbon dioxide'],
+        answer: 1,
+        explanation: 'Decarboxylation removes the -COO⁻ group as CO₂. What remains is CH₃⁻ which picks up H from NaOH → CH₄ (methane, 1 carbon). To get alkane with n carbons, start with acid having n+1 carbons.'
+      },
+      {
+        q: 'What role does Red Phosphorus play in the HVZ reaction?',
+        options: ['Red P is the catalyst that makes HCl more reactive', 'Red P converts carboxylic acid to acyl halide in situ, which then undergoes halogenation at α-C', 'Red P activates the α-hydrogen directly', 'Red P prevents polyhalogenation'],
+        answer: 1,
+        explanation: 'Red P reacts with Cl₂/Br₂ to form PX₃, which converts RCOOH → RCOCl (acyl chloride) in situ. The α-H of an acyl chloride is more acidic than in carboxylic acid (two electron-withdrawing groups). Halogenation then occurs specifically at α-C.'
+      },
+      {
+        q: 'P₄O₁₀ converts an amide (R-CONH₂) to a nitrile (R-CN). What type of reaction is this?',
+        options: ['Reduction', 'Oxidation', 'Dehydration (removing H₂O)', 'Substitution'],
+        answer: 2,
+        explanation: 'P₄O₁₀ is an extremely powerful dehydrating agent — it removes H₂O from the amide. R-CO-NH₂ loses H₂O to form R-C≡N (nitrile). The C-N single bond and C=O of amide are converted to C≡N of nitrile by dehydration.'
+      },
+    ]
+  },
+
+  {
+    id: 'phenol',
+    name: 'Phenol Reactions',
+    icon: '🌹',
+    color: 'color-teal',
+    cards: [
+      {
+        id:'p1',
+        reagent: 'Br₂/H₂O · Br₂/CS₂ · Dil. HNO₃ · Conc. HNO₃',
+        func: 'Halogenation and Nitration of Phenol (highly activated ring)',
+        concept: 'Phenol\'s -OH group donates electrons into the ring — making it 3× more reactive than benzene. Br₂/H₂O → tribromophenol (instant, no catalyst, white ppt). Br₂/CS₂ → monobromination. Dil. HNO₃ → mono-nitration. Conc. HNO₃ → 2,4,6-trinitrophenol (picric acid).',
+        why: '-OH has lone pairs that resonate into the ring at ortho/para positions. These become electron-rich → preferential electrophilic attack there. Aqueous Br₂ activates Br₂ more than non-polar CS₂.',
+        reaction: { from:'C₆H₅OH + 3Br₂', arrow:'H₂O →', to:'2,4,6-Br₃C₆H₂OH (white ppt)' },
+        examples: ['Phenol + Br₂/H₂O → 2,4,6-tribromophenol (white ppt) + 3HBr — test for phenol!','Phenol + Br₂/CS₂ → o- and p-bromophenol (mono only)'],
+        hook: 'Phenol + aqueous Br₂ = instant white ppt (3 Br). No catalyst needed — ring is too reactive!'
+      },
+      {
+        id:'p2',
+        reagent: 'NaOH/CO₂ (Kolbe) · CHCl₃/NaOH (Reimer-Tiemann)',
+        func: 'Phenol → Salicylic Acid (Kolbe) · Phenol → Salicylaldehyde (Reimer-Tiemann)',
+        concept: 'Kolbe: phenol + NaOH → phenoxide. CO₂ under pressure attacks ortho position → salicylate. Acidify → salicylic acid (aspirin precursor). Reimer-Tiemann: NaOH + CHCl₃ → :CCl₂ (dichlorocarbene). This electrophilic carbene attacks phenoxide ortho → CHO installed.',
+        why: 'Phenoxide is strongly nucleophilic at ortho/para positions. Kolbe: CO₂ is normally unreactive but phenoxide forces the reaction. R-T: :CCl₂ has only 6 electrons → extremely electrophilic carbene.',
+        reaction: { from:'C₆H₅ONa + CO₂', arrow:'4 atm, 125°C →', to:'o-HOC₆H₄COONa → H⁺ → Salicylic acid' },
+        examples: ['Phenol → NaOH → sodium phenoxide → CO₂/pressure → H⁺ → salicylic acid','Phenol → CHCl₃/NaOH → :CCl₂ attacks ortho → H₂O → salicylaldehyde (2-hydroxybenzaldehyde)'],
+        hook: 'Kolbe = CO₂ forced onto phenoxide = aspirin route. Reimer-Tiemann = CHO ghost (:CCl₂) haunts ortho position'
+      },
+      {
+        id:'p3',
+        reagent: 'Zn dust · Na₂Cr₂O₇/H₂SO₄ · FeCl₃ · Na',
+        func: 'Phenol → Benzene (Zn) · → Quinone (Cr) · FeCl₃ test · Na test',
+        concept: 'Zn dust reduces phenol → benzene (removes OH). Na₂Cr₂O₇/H₂SO₄ oxidises phenol → 1,4-benzoquinone (both OH and adjacent C=O). FeCl₃ test: violet/purple complex with phenol. Na: phenol + Na → H₂ bubbles + sodium phenoxide.',
+        why: 'Zn reduces C-OH bond. Oxidants target the electron-rich ring. FeCl₃ coordinates with phenoxide O → coloured complex. Na reacts with acidic O-H (phenol pKa ~10).',
+        reaction: { from:'C₆H₅OH + Zn', arrow:'heat →', to:'C₆H₆ (benzene) + ZnO' },
+        examples: ['Phenol + Zn dust → benzene + ZnO','Phenol + Na₂Cr₂O₇/H₂SO₄ → 1,4-benzoquinone','Phenol + neutral FeCl₃ → violet colour (test for phenol)'],
+        hook: 'FeCl₃ violet = phenol test. Zn strips OH = benzene. Quinone = phenol oxidised at ring'
+      },
+    ],
+    questions: [
+      {
+        q: 'Phenol reacts with Br₂/H₂O instantly to give tribromophenol WITHOUT any iron catalyst. Benzene needs FeBr₃. Why the difference?',
+        options: ['Phenol is a liquid, benzene is also liquid but different', 'The -OH group in phenol donates electrons to the ring, making it 3× more reactive than benzene toward electrophiles', 'Br₂/H₂O is a stronger reagent than Br₂/FeBr₃', 'Phenol has three rings'],
+        answer: 1,
+        explanation: 'The -OH lone pairs resonate into benzene ring at ortho/para positions — these become electron-rich. This makes phenol so reactive toward electrophiles that Br₂ (without activation) can attack at all three positions instantly. Benzene needs FeBr₃ to generate Br⁺ equivalent.'
+      },
+      {
+        q: 'In the Kolbe reaction, CO₂ reacts with sodium phenoxide. CO₂ is normally unreactive. Why does it react here?',
+        options: ['High pressure makes CO₂ react', 'Sodium phenoxide (phenoxide anion) is powerfully nucleophilic — it forces even weak electrophile CO₂ to react', 'NaOH activates CO₂', 'Heat alone causes the reaction'],
+        answer: 1,
+        explanation: 'Phenoxide anion (C₆H₅O⁻) is strongly nucleophilic, especially at ortho/para positions. This powerful nucleophilicity, combined with high pressure (4-7 atm) forcing CO₂ into solution, makes the reaction possible. CO₂ is a weak electrophile — but phenoxide is so reactive it forces the reaction.'
+      },
+      {
+        q: 'The FeCl₃ test gives VIOLET colour with phenol but NO colour with ethanol. This is because:',
+        options: ['Phenol has a benzene ring', 'Phenol forms a coloured complex (C₆H₅O)₃Fe³⁺ with Fe³⁺ through its phenoxide oxygen lone pairs', 'FeCl₃ oxidises phenol', 'Ethanol is colourless'],
+        answer: 1,
+        explanation: 'Three phenol molecules (as phenoxide) coordinate to Fe³⁺ through their oxygen lone pairs to form (C₆H₅O)₃Fe, which is violet-coloured. Ethanol\'s -OH is not acidic enough to form phenoxide under neutral FeCl₃ conditions, so no complex forms.'
+      },
+      {
+        q: 'Reimer-Tiemann reaction uses CHCl₃ + NaOH to put a -CHO group on phenol. The actual reactive intermediate is:',
+        options: ['HCOONa (sodium formate)', ':CCl₂ (dichlorocarbene)', 'CHCl₃ itself', 'NaCHO (sodium formaldehyde)'],
+        answer: 1,
+        explanation: 'NaOH deprotonates CHCl₃ → CHCl₂⁻ → loses Cl⁻ → forms :CCl₂ (dichlorocarbene). This carbene is neutral but has only 6 electrons on carbon — extremely electrophilic. It attacks the electron-rich ortho position of phenoxide. Water workup then gives the -CHO group.'
+      },
+    ]
+  },
+
+  {
+    id: 'amines',
+    name: 'Amine Reactions',
+    icon: '🧬',
+    color: 'color-blue',
+    cards: [
+      {
+        id:'am1',
+        reagent: 'CHCl₃/KOH (Carbylamine) · C₆H₅SO₂Cl (Hinsberg)',
+        func: 'Identification Tests for Amines',
+        concept: 'Carbylamine: primary amine + CHCl₃ + alc. KOH → isocyanide (R-NC, horrible smell). ONLY 1° amines. Hinsberg: C₆H₅SO₂Cl reacts differently with each: 1° gives NaOH-soluble product, 2° gives insoluble, 3° no reaction.',
+        why: 'Carbylamine: CHCl₃ + KOH → :CCl₂ (carbene). Only 1° amine -NH₂ can react with :CCl₂ (needs two N-H). Hinsberg: 1° sulphonamide has acidic N-H → dissolves in NaOH. 2° has no N-H → insoluble.',
+        reaction: { from:'R-NH₂ + CHCl₃ + 3KOH', arrow:'Δ →', to:'R-NC (isocyanide, foul smell)' },
+        examples: ['CH₃NH₂ (1°) + CHCl₃/KOH → CH₃NC (foul smell) ✓','(CH₃)₂NH (2°) + CHCl₃/KOH → no smell ✗','Hinsberg: 1°=soluble in NaOH, 2°=insoluble, 3°=no reaction'],
+        hook: 'Foul smell with CHCl₃/KOH = PRIMARY amine only. Hinsberg: 1°=dissolves, 2°=sinks, 3°=nothing'
+      },
+      {
+        id:'am2',
+        reagent: 'NaOH/Br₂ (Hoffmann) · KOH/R-X (Gabriel) · NH₃',
+        func: 'Making Amines: Hoffmann (from amide), Gabriel (pure 1°), NH₃ (from R-X)',
+        concept: 'Hoffmann: amide + Br₂/NaOH → amine with 1 fewer C (CO₂ lost). Gabriel: phthalimide → KOH → K-phthalimide → R-X → N-alkylphthalimide → H₂NNH₂ → pure 1° amine (no mixture). NH₃ + R-X: gives mixture of 1°/2°/3° (use excess NH₃ for mostly 1°).',
+        why: 'Hoffmann: Br₂/NaOH makes isocyanate intermediate → OH⁻ hydrolyses → carbamic acid → CO₂ loss → amine. Gabriel: phthalimide cage allows clean mono-N-alkylation, then hydrazine cleaves the cage.',
+        reaction: { from:'R-CONH₂ + Br₂/2NaOH', arrow:'Hoffmann →', to:'R-NH₂ + CO₂ + 2NaBr + H₂O' },
+        examples: ['Acetamide (2C) + Br₂/NaOH → Methylamine (1C) [Hoffmann]','R-X → K-phthalimide → N-R-phthalimide → H₂NNH₂ → R-NH₂ (Gabriel — pure 1°)'],
+        hook: 'Hoffmann = amine one C shorter. Gabriel = pure 1° amine from phthalimide cage'
+      },
+      {
+        id:'am3',
+        reagent: 'Sn/HCl · Fe/HCl · H₂/Pd · NaNO₂/HCl · Br₂/H₂O (aniline)',
+        func: 'Nitro→Amine (reduction) · Aniline diazotisation · Aniline bromination',
+        concept: 'Sn/HCl or Fe/HCl: reduces -NO₂ to -NH₂ (6 electrons added). H₂/Pd: also reduces nitro. Aniline + NaNO₂/HCl at 0-5°C → diazonium (gateway). Aniline + Br₂/H₂O → instant 2,4,6-tribromoaniline (white ppt — even more reactive than phenol because -NH₂ donates more).',
+        why: '-NH₂ on ring activates ortho/para more than -OH. Both lone pairs available. Diazotisation at 0-5°C only — aromatic diazonium stable. Aliphatic diazonium at any temp instantly decomposes.',
+        reaction: { from:'C₆H₅NO₂ + Sn/HCl', arrow:'→', to:'C₆H₅NH₂ (aniline)' },
+        examples: ['Nitrobenzene + Sn/HCl → Aniline + SnCl₄','Aniline + Br₂/H₂O → 2,4,6-tribromoaniline (white ppt) instantly','Aniline + NaNO₂/HCl (0-5°C) → Diazonium salt → many products'],
+        hook: 'Sn/HCl reduces NO₂ to NH₂. Aniline reacts even faster than phenol with Br₂/H₂O!'
+      },
+    ],
+    questions: [
+      {
+        q: 'Carbylamine test gives a foul smell with methylamine but NOT with dimethylamine. Why?',
+        options: ['Dimethylamine has a different smell', 'Carbylamine reaction requires N-H bond from PRIMARY amine (-NH₂). Dimethylamine has no N-H, so :CCl₂ cannot react', 'CHCl₃ doesn\'t work with secondary amines', 'The temperature is different'],
+        answer: 1,
+        explanation: 'The mechanism requires the carbene :CCl₂ to insert into N-H bonds of the primary amine. Secondary amines (R₂NH) have only one N-H, and tertiary (R₃N) have none. The full mechanism to isocyanide needs the primary -NH₂ to work.'
+      },
+      {
+        q: 'Hoffmann bromamide degradation converts acetamide (CH₃CONH₂, 2 carbons) to:',
+        options: ['Ethylamine (CH₃CH₂NH₂, 2 carbons)', 'Methylamine (CH₃NH₂, 1 carbon)', 'Acetic acid (2 carbons)', 'Methanol (1 carbon)'],
+        answer: 1,
+        explanation: 'Hoffmann\'s degradation always removes one carbon — the CONH₂ group loses both CO (as CO₂) and you\'re left with R-NH₂ where R has one fewer C. Acetamide CH₃-CONH₂ (2C) → methylamine CH₃-NH₂ (1C). The CH₃CO- becomes just CH₃-.'
+      },
+      {
+        q: 'Gabriel synthesis is preferred over simple NH₃ + R-X for making primary amines. Why?',
+        options: ['Gabriel is faster', 'Gabriel gives PURE primary amine. NH₃+R-X gives a mixture of 1°, 2°, 3° amines because the products are also nucleophilic', 'Gabriel works for all halides', 'NH₃ is dangerous'],
+        answer: 1,
+        explanation: 'With NH₃ + R-X: R-NH₂ formed is also nucleophilic and reacts with more R-X → R₂NH → R₃N → R₄N⁺. Uncontrollable mixture. Gabriel solves this by protecting the N in a phthalimide cage — only one alkylation is possible. Clean 1° amine upon hydrazinolysis.'
+      },
+      {
+        q: 'Aniline reacts with Br₂/H₂O to give 2,4,6-tribromoaniline WITHOUT any catalyst. This happens because:',
+        options: ['Aniline is more soluble in water', '-NH₂ donates lone pairs into the ring, making ortho/para positions extremely electron-rich — Br₂ attacks all three positions instantly', 'Aniline is an acid', 'The nitrogen provides the bromine'],
+        answer: 1,
+        explanation: '-NH₂ is an even stronger electron donor than -OH (nitrogen lone pairs are more available for resonance). The ring becomes so activated that aqueous Br₂ (without FeBr₃) substitutes at all three ortho/para positions simultaneously.'
+      },
+    ]
+  },
+
+  {
+    id: 'tests',
+    name: 'Chemical Tests',
+    icon: '🔬',
+    color: 'color-gold',
+    cards: [
+      {
+        id:'t1',
+        reagent: 'Tollens\' · Fehling\'s · Iodoform (NaOH+I₂) · 2,4-DNP',
+        func: 'Tests for Carbonyl Compounds',
+        concept: 'Tollens\': silver mirror with ALL aldehydes. Fehling\'s: brick-red Cu₂O with ALIPHATIC aldehydes only. Iodoform: yellow CHI₃ ppt with CH₃CO- or CH₃CHOH- groups. 2,4-DNP: orange ppt with ANY C=O (both aldehyde and ketone).',
+        why: 'Tollens\' Ag⁺ reduced by aldehyde (reducing agent). Fehling\'s Cu²⁺ reduced — aromatic ring stabilises benzaldehyde so it can\'t reduce. Iodoform: OI⁻ replaces all 3 H on CH₃ → CHI₃ precipitates. 2,4-DNP: condensation with NH₂ group.',
+        reaction: { from:'RCHO + [Ag(NH₃)₂]⁺ + OH⁻', arrow:'→', to:'Ag mirror + R-COO⁻ + NH₃' },
+        examples: ['CH₃CHO + Tollens\' → silver mirror ✓','C₆H₅CHO + Tollens\' → silver mirror ✓, but + Fehling\'s → no brick red ✗','CH₃COCH₃ + Iodoform → yellow CHI₃ ✓','CH₃CHO + 2,4-DNP → orange ppt ✓'],
+        hook: 'Silver = all aldehydes. Brick red = aliphatic only. Yellow = CH₃CO group. Orange = any C=O'
+      },
+      {
+        id:'t2',
+        reagent: 'NaHCO₃ · FeCl₃ · Na metal · Lucas (ZnCl₂/HCl)',
+        func: 'Tests for Acids, Phenols, Alcohols',
+        concept: 'NaHCO₃: CO₂ bubbles with COOH only (phenol too weak). FeCl₃: violet with PHENOL (forms coloured complex). Na metal: H₂ bubbles with alcohols AND phenols. Lucas: ZnCl₂/HCl — 3° = immediate turbidity, 2° = slow, 1° = no turbidity at room temp.',
+        why: 'NaHCO₃ is weak base — only strong enough acid (COOH) reacts. FeCl₃: Fe³⁺ coordinates with phenoxide. Na reduces O-H → H₂. Lucas: carbocation stability → 3° forms fastest, most stable carbocation.',
+        reaction: { from:'R-COOH + NaHCO₃', arrow:'→', to:'RCOONa + CO₂↑ + H₂O' },
+        examples: ['Acetic acid + NaHCO₃ → CO₂ bubbles ✓','Phenol + NaHCO₃ → no bubbles ✗ (too weak)','Phenol + FeCl₃ → violet colour ✓','(CH₃)₃COH + Lucas → immediate turbidity ✓ (3° alcohol)'],
+        hook: 'NaHCO₃ bubbles = carboxylic acid. Violet FeCl₃ = phenol. Turbidity speed = 1°/2°/3° alcohol'
+      },
+      {
+        id:'t3',
+        reagent: 'Br₂/H₂O · Carbylamine test · Azo dye test · Hinsberg test',
+        func: 'Tests for Unsaturation and Amines',
+        concept: 'Br₂/H₂O: decolourised by alkenes/alkynes (addition) and phenol (substitution + white ppt). Carbylamine: foul smell = 1° amine only. Azo dye: orange/red colour = aromatic 1° amine. Hinsberg: distinguishes 1°/2°/3° amines by NaOH solubility.',
+        why: 'Br₂ adds across C=C (electrophilic addition) — consumed. With phenol: electrophilic aromatic sub. Carbylamine: :CCl₂ needs -NH₂. Azo dye needs stable diazonium (aromatic only) + coupling with β-naphthol.',
+        reaction: { from:'CH₂=CH₂ + Br₂/H₂O', arrow:'→', to:'CH₂Br-CH₂Br (Br₂ decolourised)' },
+        examples: ['Alkene + Br₂/H₂O → Br₂ decolourises (red-brown → colourless) ✓','Benzene + Br₂/H₂O → NO decolourisation (needs FeBr₃) ✗','Aniline + NaNO₂/HCl → diazonium → β-naphthol → orange/red azo dye ✓'],
+        hook: 'Br₂ decolourises = C=C or C≡C present. Orange/red dye = aromatic primary amine. Foul smell = 1° amine'
+      },
+    ],
+    questions: [
+      {
+        q: 'Both phenol AND carboxylic acid react with NaOH. But only carboxylic acid reacts with NaHCO₃. This is because:',
+        options: ['NaHCO₃ is more reactive than NaOH', 'Carboxylic acids are more acidic than phenol — strong enough to react with weak NaHCO₃. Phenol is not', 'NaHCO₃ is an oxidant', 'Phenol doesn\'t dissolve in NaHCO₃'],
+        answer: 1,
+        explanation: 'pKa: carboxylic acids ~4-5 (strong acid), phenol ~10 (weak acid). NaHCO₃ is a weak base (pKa of H₂CO₃ ~6.4). Only acids stronger than H₂CO₃ react with NaHCO₃. Carboxylic acid (pKa ~5) → yes. Phenol (pKa ~10) → no. This is the key test to distinguish them.'
+      },
+      {
+        q: 'Lucas test uses ZnCl₂/HCl. A 3° alcohol gives IMMEDIATE turbidity, 2° gives slow turbidity, 1° gives none. The turbidity is:',
+        options: ['The alcohol dissolving', 'The alkyl chloride product which is insoluble in the aqueous reagent', 'ZnO precipitating', 'The alcohol reacting with zinc'],
+        answer: 1,
+        explanation: 'The alkyl chloride product (R-Cl) is insoluble in water → appears as turbidity (cloudiness). 3° carbocations form most easily → fastest → immediate turbidity. 1° carbocations are very unstable → no reaction at room temp.'
+      },
+      {
+        q: 'Acetone (CH₃COCH₃) gives a POSITIVE iodoform test (yellow CHI₃). Propan-2-one vs propan-1-one — which would NOT give iodoform?',
+        options: ['Propan-2-one (acetone)', 'Diethyl ketone (CH₃CH₂-CO-CH₂CH₃)', 'Ethanol (C₂H₅OH)', 'Acetophenone (C₆H₅COCH₃)'],
+        answer: 1,
+        explanation: 'Iodoform test requires CH₃CO- group (methyl ketone) or CH₃CHOH- group. Diethyl ketone (CH₃CH₂COCH₂CH₃) has no CH₃ adjacent to C=O — both sides are C₂H₅. No CH₃CO- = no iodoform. Acetone, acetophenone, ethanol all have CH₃ adjacent to C=O or CHOH.'
+      },
+      {
+        q: 'Azo dye test is positive for ANILINE but negative for METHYLAMINE (CH₃NH₂). Both are primary amines. Why?',
+        options: ['Methylamine doesn\'t react with NaNO₂', 'Methylamine forms an UNSTABLE aliphatic diazonium that immediately decomposes. Aniline forms a stable aromatic diazonium that can couple', 'Aniline is more reactive', 'β-Naphthol only reacts with aromatic compounds'],
+        answer: 1,
+        explanation: 'Aliphatic diazonium salts (R-N₂⁺ where R is alkyl) are extremely unstable — they decompose instantly to alcohols and N₂ gas even at 0°C. Aromatic diazonium (Ar-N₂⁺) is stabilised by resonance with the ring and survives at 0-5°C long enough for coupling.'
+      },
+      {
+        q: 'When bromine water is added to phenol, you observe both DECOLOURISATION and a WHITE PRECIPITATE. For simple alkenes, only decolourisation occurs (no precipitate). Why?',
+        options: ['Phenol is more reactive', 'Alkenes undergo addition (bromide added to chain), giving soluble dibromoalkane. Phenol undergoes substitution at 3 positions, giving insoluble tribromophenol precipitate', 'The mechanism is the same', 'White precipitate is from benzene ring'],
+        answer: 1,
+        explanation: 'With alkenes: Br₂ ADDS across C=C → CH₂Br-CH₂Br (dibromoalkane, soluble) — no precipitate. With phenol: Br₂ SUBSTITUTES at ortho and para positions × 3 → 2,4,6-tribromophenol which is INSOLUBLE in water → white precipitate. Different mechanism = different observation.'
+      },
+    ]
+  },
+
+  {
+    id: 'name_reactions',
+    name: 'Name Reactions',
+    icon: '📚',
+    color: 'color-purple',
+    cards: [
+      {
+        id:'nr1',
+        reagent: 'Wurtz · Fittig · Wurtz-Fittig',
+        func: 'Coupling reactions using Na metal to form C-C bonds',
+        concept: 'Wurtz: 2 alkyl halides + 2Na → alkane (longer chain). Fittig: 2 aryl halides + 2Na → biaryl. Wurtz-Fittig: 1 aryl halide + 1 alkyl halide + 2Na → alkylarene. All use Na to form C-C bonds.',
+        why: 'Na donates electrons to C-X bond → carbanion/radical. Two carbon species couple: R-R bond forms. Na leaves as NaX.',
+        reaction: { from:'2 R-X + 2Na', arrow:'dry ether →', to:'R-R + 2NaX (Wurtz)' },
+        examples: ['2 CH₃Br + 2Na → C₂H₆ (ethane) + 2NaBr [Wurtz]','2 C₆H₅Cl + 2Na → C₆H₅-C₆H₅ (biphenyl) + 2NaCl [Fittig]','C₆H₅Cl + CH₃Cl + 2Na → C₆H₅CH₃ (toluene) + 2NaCl [Wurtz-Fittig]'],
+        hook: 'Wurtz = two alkyl chains join. Fittig = two rings join. Wurtz-Fittig = ring joins chain'
+      },
+      {
+        id:'nr2',
+        reagent: 'Rosenmund · Stephen · Etard · Gattermann-Koch · Gattermann',
+        func: 'Routes to Aldehydes (5 methods)',
+        concept: 'Rosenmund: acid chloride + H₂/Pd-BaSO₄ → aldehyde. Stephen: nitrile + SnCl₂/HCl → H₃O⁺ → aldehyde. Etard: toluene + CrO₂Cl₂/H₂O → benzaldehyde. Gattermann-Koch: benzene + CO/HCl/AlCl₃ → benzaldehyde. Gattermann: diazonium + Cu/HCl → aryl halide (similar to Sandmeyer).',
+        why: 'All routes specifically stop at aldehyde. Poisoned catalyst (Rosenmund) and controlled reduction (Stephen) prevent over-reduction. Etard: selective benzylic oxidation. Gattermann-Koch: CHO⁺ from CO.',
+        reaction: { from:'R-COCl + H₂', arrow:'Pd/BaSO₄ →', to:'R-CHO + HCl (Rosenmund)' },
+        examples: ['C₆H₅COCl + H₂/Pd-BaSO₄ → C₆H₅CHO (benzaldehyde) [Rosenmund]','CH₃CN + SnCl₂/HCl → H₃O⁺ → CH₃CHO [Stephen]','C₆H₅CH₃ + CrO₂Cl₂ → H₂O → C₆H₅CHO [Etard]'],
+        hook: 'Rosenmund = acid chloride to aldehyde. Stephen = nitrile to aldehyde. Etard = toluene side chain to aldehyde'
+      },
+      {
+        id:'nr3',
+        reagent: 'Williamson · Kolbe · Reimer-Tiemann · HVZ · Hoffmann',
+        func: 'Key Name Reactions — Synthesis',
+        concept: 'Williamson: RO⁻ + R\'X → ether. Kolbe: phenoxide + CO₂ → salicylate. Reimer-Tiemann: phenol + CHCl₃/NaOH → salicylaldehyde via :CCl₂. HVZ: acid + Cl₂/Red P → α-halo acid. Hoffmann: amide + Br₂/NaOH → amine (1C less).',
+        why: 'All involve an electrophile attacking a nucleophile: Williamson (SN2), Kolbe (CO₂ on phenoxide), R-T (carbene on phenoxide), HVZ (Cl₂ on acyl alpha-C), Hoffmann (Br₂/NaOH degradation).',
+        reaction: { from:'R-ONa + R\'-X', arrow:'→', to:'R-O-R\' (ether) + NaX [Williamson]' },
+        examples: ['CH₃ONa + C₂H₅Br → CH₃OC₂H₅ + NaBr [Williamson]','Phenol → Kolbe → salicylic acid (aspirin precursor)','Amide (nC) → Hoffmann → amine (n-1 C) — Br₂/NaOH'],
+        hook: 'Williamson = ether via SN2. Kolbe = CO₂ on phenoxide. Hoffmann = amide shrinks by 1C'
+      },
+      {
+        id:'nr4',
+        reagent: 'Aldol · Cannizzaro · Sandmeyer · Coupling · Carbylamine',
+        func: 'Key Name Reactions — Condensation and Identification',
+        concept: 'Aldol: dil. NaOH + aldehyde with α-H → join → β-hydroxy → heat → C=C. Cannizzaro: no α-H + conc. NaOH → disproportionation. Sandmeyer: diazonium + CuX → ArX + N₂. Coupling: diazonium + phenol/amine → azo dye. Carbylamine: CHCl₃/KOH + 1° amine → isocyanide (test).',
+        why: 'Aldol: enolate attacks C=O. Cannizzaro: H⁻ transfer between two CHO molecules. Sandmeyer: Cu(I) radical mechanism. Coupling: weak electrophile attacks activated ring. Carbylamine: :CCl₂ + primary -NH₂.',
+        reaction: { from:'2 RCHO (no α-H) + NaOH', arrow:'Cannizzaro →', to:'RCOO⁻ + RCH₂OH' },
+        examples: ['2 CH₃CHO + NaOH → aldol condensation → crotonaldehyde','2 HCHO + NaOH → HCOONa + CH₃OH [Cannizzaro, HCHO has no α-H]','Diazonium + CuCl → Chlorobenzene + N₂ [Sandmeyer]'],
+        hook: 'Aldol = enolate joins C=O. Cannizzaro = no α-H so one CHO gives H to another. Sandmeyer = Cu swap for halide'
+      },
+    ],
+    questions: [
+      {
+        q: 'Wurtz reaction with mixed halides (CH₃Br + C₂H₅Br + 2Na) gives a MIXTURE of three products. Which three?',
+        options: ['CH₄ + C₂H₆ + C₃H₈', 'CH₃CH₃ (ethane) + C₂H₅C₂H₅ (butane) + CH₃C₂H₅ (propane)', 'Only propane', 'Methane + butane only'],
+        answer: 1,
+        explanation: 'Each halide generates a radical independently. Radicals can couple with any other radical: CH₃+CH₃=ethane, C₂H₅+C₂H₅=butane, CH₃+C₂H₅=propane. This statistical mixture is why Wurtz is limited to symmetric preparations (both halides same → only one product).'
+      },
+      {
+        q: 'Rosenmund reduction uses Pd/BaSO₄. Why not just use Pd/H₂ directly?',
+        options: ['Pd/H₂ is too expensive', 'Pd/H₂ without BaSO₄ would reduce the C=O further to give alcohol (over-reduction). BaSO₄ poisons (deactivates) Pd so it stops at aldehyde', 'Pd/H₂ gives the wrong aldehyde', 'BaSO₄ is needed to dissolve the acid chloride'],
+        answer: 1,
+        explanation: 'Normal Pd/H₂ would reduce R-COCl → R-CHO → R-CH₂OH (too far). BaSO₄ physically blocks active sites on Pd surface, reducing its reactivity. The partially deactivated catalyst can reduce the more reactive C-Cl bond but cannot further reduce the less reactive C=O of the resulting aldehyde.'
+      },
+      {
+        q: 'What is the difference between Gattermann-Koch and Gattermann reactions?',
+        options: ['They make completely different products', 'Gattermann-Koch formylates benzene (CO/HCl/AlCl₃→benzaldehyde). Gattermann converts diazonium to ArX using Cu metal (different from Koch)', 'Gattermann uses no catalyst', 'They are the same reaction with different names'],
+        answer: 1,
+        explanation: 'Gattermann-Koch: benzene + CO + HCl + AlCl₃ → benzaldehyde (formylation of ring). Gattermann reaction: diazonium salt + Cu metal + HCl → aryl halide + N₂ (like Sandmeyer but uses Cu metal instead of CuX salt). Completely different reactions — named after the same chemist Gattermann but with different co-workers.'
+      },
+      {
+        q: 'In Cannizzaro reaction, formaldehyde (HCHO) acts as both oxidising AND reducing agent. In Aldol, acetaldehyde (CH₃CHO) reacts differently with NaOH. The key difference is:',
+        options: ['Temperature difference', 'HCHO has no α-H so cannot form enolate → Cannizzaro. CH₃CHO has α-H → forms enolate → Aldol', 'Concentration of NaOH', 'HCHO is aldehyde, CH₃CHO is not'],
+        answer: 1,
+        explanation: 'α-H (H on carbon adjacent to C=O) is the deciding factor. CH₃CHO: the CH₃ group provides 3 α-H → NaOH removes one → enolate → aldol. HCHO: H-CHO has no carbon adjacent to C=O at all (α-carbon doesn\'t exist) → no enolate possible → Cannizzaro disproportionation instead.'
+      },
+    ]
+  }
+];
+
+// ══════════════════════════════════════════════════════════════════
+// STATE MANAGEMENT (localStorage)
+// ══════════════════════════════════════════════════════════════════
+
+const STORAGE_KEY = 'organicTutor_v2';
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch(e) { return null; }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch(e) {}
+}
+
+function initState() {
+  const saved = loadState();
+  if (saved) {
+    return saved;
+  }
+  const topicStates = {};
+  TOPICS.forEach(t => {
+    topicStates[t.id] = {
+      cardIndex: 0,
+      quizCorrect: 0,
+      quizWrong: 0,
+      quizQuestionIndex: 0,
+      bestScore: 0,
+      mastered: false,
+      phase: 'teach', // 'teach' | 'quiz' | 'done'
+      quizAnswered: [],
+    };
+  });
+  return { topicStates, lastTopic: null };
+}
+
+let state = initState();
+
+// ══════════════════════════════════════════════════════════════════
+// SCREEN MANAGEMENT
+// ══════════════════════════════════════════════════════════════════
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════════════════
+// HOME SCREEN
+// ══════════════════════════════════════════════════════════════════
+
+function renderHome() {
+  // Overall progress
+  let totalCards = 0, totalMastered = 0;
+  TOPICS.forEach(t => {
+    totalCards++;
+    if (state.topicStates[t.id].mastered) totalMastered++;
+  });
+  const overallPct = Math.round((totalMastered / totalCards) * 100);
+  document.getElementById('overall-pct').textContent = overallPct + '%';
+  document.getElementById('overall-fill').style.width = overallPct + '%';
+
+  // Topics grid
+  const grid = document.getElementById('topics-grid');
+  grid.innerHTML = '';
+  TOPICS.forEach(t => {
+    const ts = state.topicStates[t.id];
+    const totalQ = t.questions.length;
+    const attempted = ts.quizAnswered.length;
+    const pct = attempted > 0 ? Math.round((ts.quizCorrect / totalQ) * 100) : 0;
+
+    let badgeClass = 'new', badgeText = 'Not started';
+    if (ts.mastered) { badgeClass = 'mastered'; badgeText = '✓ Mastered'; }
+    else if (ts.phase !== 'teach' || ts.cardIndex > 0) { badgeClass = 'in-progress'; badgeText = 'In progress'; }
+
+    const card = document.createElement('div');
+    card.className = `topic-card ${t.color}`;
+    card.innerHTML = `
+      <span class="topic-badge ${badgeClass}">${badgeText}</span>
+      <div class="topic-icon">${t.icon}</div>
+      <div class="topic-name">${t.name}</div>
+      <div class="topic-count">${t.cards.length} concepts · ${t.questions.length} questions</div>
+      <div class="topic-progress-bar">
+        <div class="topic-progress-fill" style="width:${ts.mastered ? 100 : pct}%"></div>
+      </div>
+      <div class="topic-progress-text">
+        <span>${ts.mastered ? 'Mastered!' : (attempted > 0 ? `Best: ${ts.bestScore}%` : 'Not attempted')}</span>
+        <span>${ts.mastered ? '🏆' : (ts.phase === 'teach' ? '📖 Study' : '✏️ Quiz')}</span>
+      </div>
+    `;
+    card.onclick = () => startTopic(t.id);
+    grid.appendChild(card);
+  });
+
+  showScreen('home');
+}
+
+// ══════════════════════════════════════════════════════════════════
+// TOPIC START
+// ══════════════════════════════════════════════════════════════════
+
+function startTopic(topicId) {
+  state.lastTopic = topicId;
+  saveState();
+  const ts = state.topicStates[topicId];
+  if (ts.phase === 'teach' || ts.phase === 'done') {
+    // Reset quiz state if starting fresh or redoing
+    if (ts.mastered && ts.phase === 'done') {
+      // Already mastered — offer to redo
+    }
+    startTeach(topicId);
+  } else {
+    startQuiz(topicId);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+// TEACH PHASE
+// ══════════════════════════════════════════════════════════════════
+
+function startTeach(topicId) {
+  const topic = TOPICS.find(t => t.id === topicId);
+  const ts = state.topicStates[topicId];
+  document.getElementById('teach-topic-name').textContent = topic.name;
+  renderTeachCard(topicId);
+  showScreen('teach');
+}
+
+function renderTeachCard(topicId) {
+  const topic = TOPICS.find(t => t.id === topicId);
+  const ts = state.topicStates[topicId];
+  const total = topic.cards.length;
+  const idx = ts.cardIndex;
+
+  // Update header
+  const pct = Math.round((idx / total) * 100);
+  document.getElementById('teach-progress-fill').style.width = pct + '%';
+  document.getElementById('teach-progress-text').textContent = `${idx+1}/${total}`;
+
+  const card = topic.cards[idx];
+  const content = document.getElementById('teach-content');
+
+  const examplesHtml = card.examples.map(e => `<div class="example-item">${e}</div>`).join('');
+
+  content.innerHTML = `
+    <div class="card-number">Concept ${idx+1} of ${total}</div>
+    <div class="concept-card">
+      <div class="concept-header">
+        <div class="concept-reagent">${card.reagent}</div>
+        <div class="concept-function">${card.func}</div>
+      </div>
+      <div class="concept-body">
+        <div class="concept-row">
+          <div class="concept-label">Concept</div>
+          <div class="concept-text">${card.concept}</div>
+        </div>
+        <div class="concept-row">
+          <div class="concept-label">Why It Works</div>
+          <div class="concept-text highlight">${card.why}</div>
+        </div>
+        <div class="concept-row">
+          <div class="concept-label">Reaction</div>
+          <div class="reaction-box">
+            <div class="rxn-from">${card.reaction.from}</div>
+            <div class="rxn-arrow">${card.reaction.arrow}</div>
+            <div class="rxn-to">${card.reaction.to}</div>
+          </div>
+        </div>
+        <div class="concept-row">
+          <div class="concept-label">Examples</div>
+          <div class="example-list">${examplesHtml}</div>
+        </div>
+        <div class="hook-box">${card.hook}</div>
+      </div>
+    </div>
+    <div class="teach-nav">
+      ${idx > 0 ? `<button class="btn btn-secondary" onclick="prevCard('${topicId}')">← Prev</button>` : ''}
+      <button class="btn btn-primary" onclick="nextCard('${topicId}')" style="flex:1">
+        ${idx < total - 1 ? 'Next Concept →' : 'Start Quiz ✏️'}
+      </button>
+      <button class="btn btn-stop" onclick="showStopModal()">⏸ Stop</button>
+    </div>
+  `;
+  content.scrollTop = 0;
+}
+
+function nextCard(topicId) {
+  const topic = TOPICS.find(t => t.id === topicId);
+  const ts = state.topicStates[topicId];
+  if (ts.cardIndex < topic.cards.length - 1) {
+    ts.cardIndex++;
+    saveState();
+    renderTeachCard(topicId);
+  } else {
+    // Move to quiz
+    ts.phase = 'quiz';
+    ts.quizQuestionIndex = 0;
+    ts.quizCorrect = 0;
+    ts.quizWrong = 0;
+    ts.quizAnswered = [];
+    saveState();
+    startQuiz(topicId);
+  }
+}
+
+function prevCard(topicId) {
+  const ts = state.topicStates[topicId];
+  if (ts.cardIndex > 0) {
+    ts.cardIndex--;
+    saveState();
+    renderTeachCard(topicId);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+// QUIZ PHASE
+// ══════════════════════════════════════════════════════════════════
+
+function startQuiz(topicId) {
+  const topic = TOPICS.find(t => t.id === topicId);
+  document.getElementById('quiz-topic-name').textContent = topic.name + ' — Quiz';
+  renderQuizQuestion(topicId);
+  showScreen('quiz');
+}
+
+function renderQuizQuestion(topicId) {
+  const topic = TOPICS.find(t => t.id === topicId);
+  const ts = state.topicStates[topicId];
+  const qi = ts.quizQuestionIndex;
+  const total = topic.questions.length;
+
+  // Update score display
+  document.getElementById('quiz-correct-count').textContent = `✓ ${ts.quizCorrect}`;
+  document.getElementById('quiz-wrong-count').textContent = `✗ ${ts.quizWrong}`;
+
+  if (qi >= total) {
+    showResults(topicId);
+    return;
+  }
+
+  const q = topic.questions[qi];
+  const letters = ['A','B','C','D'];
+
+  const optionsHtml = q.options.map((opt, i) => `
+    <button class="option-btn" onclick="selectAnswer('${topicId}', ${i})" id="opt-${i}">
+      <span class="option-letter">${letters[i]}</span>
+      <span>${opt}</span>
+    </button>
+  `).join('');
+
+  const content = document.getElementById('quiz-content');
+  content.innerHTML = `
+    <div class="quiz-q-number">Question ${qi+1} of ${total}</div>
+    <div class="quiz-question-card">
+      <div class="quiz-q-label">Question</div>
+      <div class="quiz-question">${q.q}</div>
+    </div>
+    <div class="options-grid">${optionsHtml}</div>
+    <div class="feedback-box" id="feedback-box"></div>
+    <div id="next-btn-area"></div>
+  `;
+  content.scrollTop = 0;
+}
+
+function selectAnswer(topicId, selectedIdx) {
+  const topic = TOPICS.find(t => t.id === topicId);
+  const ts = state.topicStates[topicId];
+  const q = topic.questions[ts.quizQuestionIndex];
+
+  // Disable all buttons
+  document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+
+  const correct = q.answer === selectedIdx;
+
+  // Mark correct/wrong
+  document.getElementById(`opt-${q.answer}`).classList.add('correct');
+  if (!correct) {
+    document.getElementById(`opt-${selectedIdx}`).classList.add('wrong');
+    ts.quizWrong++;
+  } else {
+    ts.quizCorrect++;
+  }
+
+  ts.quizAnswered.push({ qi: ts.quizQuestionIndex, correct });
+  saveState();
+
+  // Update score display
+  document.getElementById('quiz-correct-count').textContent = `✓ ${ts.quizCorrect}`;
+  document.getElementById('quiz-wrong-count').textContent = `✗ ${ts.quizWrong}`;
+
+  // Show feedback
+  const fb = document.getElementById('feedback-box');
+  fb.className = `feedback-box show ${correct ? 'correct-fb' : 'wrong-fb'}`;
+  fb.innerHTML = `
+    <div class="feedback-title">${correct ? '✓ Correct!' : '✗ Not quite'}</div>
+    <div class="feedback-text">${q.explanation}</div>
+  `;
+
+  // Next button
+  const nextArea = document.getElementById('next-btn-area');
+  const total = topic.questions.length;
+  const isLast = ts.quizQuestionIndex >= total - 1;
+  nextArea.innerHTML = `
+    <button class="btn btn-primary btn-full" onclick="nextQuestion('${topicId}')">
+      ${isLast ? 'See Results 📊' : 'Next Question →'}
+    </button>
+  `;
+}
+
+function nextQuestion(topicId) {
+  const topic = TOPICS.find(t => t.id === topicId);
+  const ts = state.topicStates[topicId];
+  ts.quizQuestionIndex++;
+  saveState();
+  if (ts.quizQuestionIndex >= topic.questions.length) {
+    showResults(topicId);
+  } else {
+    renderQuizQuestion(topicId);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+// RESULTS
+// ══════════════════════════════════════════════════════════════════
+
+function showResults(topicId) {
+  const topic = TOPICS.find(t => t.id === topicId);
+  const ts = state.topicStates[topicId];
+  const total = topic.questions.length;
+  const correct = ts.quizCorrect;
+  const wrong = ts.quizWrong;
+  const pct = Math.round((correct / total) * 100);
+  const passed = pct >= 80;
+
+  // Update best score
+  if (pct > ts.bestScore) ts.bestScore = pct;
+  if (passed) ts.mastered = true;
+  ts.phase = 'done';
+  saveState();
+
+  // Animate score ring
+  const deg = Math.round((pct / 100) * 360);
+  const ringColor = passed ? '#10b981' : (pct >= 50 ? '#f59e0b' : '#ef4444');
+  const ring = document.getElementById('result-score-ring');
+  ring.style.background = `conic-gradient(${ringColor} ${deg}deg, #2a3a52 0deg)`;
+  document.getElementById('result-pct-text').textContent = pct + '%';
+  document.getElementById('result-pct-text').style.color = ringColor;
+
+  document.getElementById('result-emoji').textContent = passed ? '🏆' : (pct >= 50 ? '📈' : '💪');
+  document.getElementById('result-title').className = `result-title ${passed ? 'pass' : 'fail'}`;
+  document.getElementById('result-title').textContent = passed ? 'Mastered!' : 'Keep Going!';
+  document.getElementById('result-subtitle').textContent = passed
+    ? `You scored ${pct}% — this topic is now unlocked! Move to the next one.`
+    : `You scored ${pct}%. You need 80% to master this topic. Try the quiz again!`;
+
+  document.getElementById('result-correct').textContent = correct;
+  document.getElementById('result-wrong').textContent = wrong;
+
+  // Action buttons
+  const actions = document.getElementById('result-actions');
+  if (passed) {
+    actions.innerHTML = `
+      <button class="btn btn-green btn-full" onclick="renderHome()">Back to Topics 🏠</button>
+      <button class="btn btn-outline btn-full" onclick="retakeQuiz('${topicId}')">Take Quiz Again</button>
+      <button class="btn btn-outline btn-full" onclick="reviewCards('${topicId}')">Review Concepts 📖</button>
+    `;
+    celebrate();
+  } else {
+    actions.innerHTML = `
+      <button class="btn btn-primary btn-full" onclick="retakeQuiz('${topicId}')">Try Quiz Again ↺</button>
+      <button class="btn btn-outline btn-full" onclick="reviewCards('${topicId}')">Review Concepts First 📖</button>
+      <button class="btn btn-outline btn-full" onclick="renderHome()">Back to Topics 🏠</button>
+    `;
+  }
+
+  showScreen('results');
+}
+
+function retakeQuiz(topicId) {
+  const ts = state.topicStates[topicId];
+  ts.quizQuestionIndex = 0;
+  ts.quizCorrect = 0;
+  ts.quizWrong = 0;
+  ts.quizAnswered = [];
+  ts.phase = 'quiz';
+  saveState();
+  startQuiz(topicId);
+}
+
+function reviewCards(topicId) {
+  const ts = state.topicStates[topicId];
+  ts.cardIndex = 0;
+  ts.phase = 'teach';
+  saveState();
+  startTeach(topicId);
+}
+
+// ══════════════════════════════════════════════════════════════════
+// STOP MODAL
+// ══════════════════════════════════════════════════════════════════
+
+function showStopModal() {
+  document.getElementById('stop-modal').classList.add('show');
+}
+function hideStopModal() {
+  document.getElementById('stop-modal').classList.remove('show');
+}
+function stopAndGoHome() {
+  hideStopModal();
+  saveState();
+  renderHome();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// CELEBRATION CONFETTI
+// ══════════════════════════════════════════════════════════════════
+
+function celebrate() {
+  const el = document.getElementById('celebration');
+  el.innerHTML = '';
+  el.classList.add('show');
+  const colors = ['#3b82f6','#10b981','#f59e0b','#8b5cf6','#ef4444','#14b8a6'];
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.cssText = `
+      left: ${Math.random() * 100}%;
+      top: ${-10 + Math.random() * 10}px;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      animation-duration: ${1.5 + Math.random() * 2}s;
+      animation-delay: ${Math.random() * 0.8}s;
+      width: ${6 + Math.random() * 8}px;
+      height: ${6 + Math.random() * 8}px;
+    `;
+    el.appendChild(piece);
+  }
+  setTimeout(() => {
+    el.classList.remove('show');
+    el.innerHTML = '';
+  }, 4000);
+}
+
+// ══════════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════════
+
+window.addEventListener('load', () => {
+  renderHome();
+});
+
+// Close modal on overlay click
+document.getElementById('stop-modal').addEventListener('click', function(e) {
+  if (e.target === this) hideStopModal();
+});
+</script>
+</body>
+</html>
